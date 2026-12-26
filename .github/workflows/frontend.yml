@@ -1,0 +1,57 @@
+name: Frontend
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16.16-bookworm
+        env:
+          POSTGRES_USER: twiggy
+          # Throwaway server inside the CI job, so no password is needed.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U twiggy"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql+asyncpg://twiggy@127.0.0.1:5432/twiggy
+      E2E_DATABASE_URL: postgresql+asyncpg://twiggy@127.0.0.1:5432/twiggy
+      AUTH_TOKEN_SECRET: only-for-this-throwaway-ci-database
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8931
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Prepare the backend
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run alembic upgrade head
+          uv run python -m app.services.ingestion ../1797832421911-twiggy_genie_v1/twiggy_genie_v1 --cities ../data/cities.json
+      - name: Build and test the web app
+        working-directory: frontend
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run test:e2e

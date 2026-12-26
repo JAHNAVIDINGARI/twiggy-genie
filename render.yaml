@@ -1,0 +1,34 @@
+# Blueprint for hosting the backend on Render. Steps: docs/DEPLOYMENT_GUIDE.md
+services:
+  - type: web
+    name: twiggy-genie-api
+    runtime: docker
+    rootDir: backend
+    plan: starter # The free plan sleeps when idle, which also stops deliveries.
+    region: singapore
+    healthCheckPath: /health/ready
+    autoDeployTrigger: "off"
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_PORT
+        value: "10000"
+      - key: PORT
+        value: "10000"
+      # Render's proxy is the only way in, so its headers give the real address and https.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: APP_CORS_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_TOKEN_SECRET
+        generateValue: true
+      - key: LLM_PROVIDER
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+      - key: LLM_BASE_URL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
