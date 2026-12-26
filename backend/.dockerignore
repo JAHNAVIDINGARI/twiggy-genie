@@ -1,0 +1,8 @@
+# Ignore everything, then allow only what the image needs.
+*
+!app/
+!alembic.ini
+!pyproject.toml
+!uv.lock
+**/__pycache__/
+**/*.pyc

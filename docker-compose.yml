@@ -1,0 +1,48 @@
+# Local development. Production should use a managed PostgreSQL service instead.
+name: twiggy-genie
+
+services:
+  postgres:
+    image: postgres:16.16-bookworm
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-twiggy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create .env first with python scripts/create_env.py}
+      POSTGRES_DB: ${POSTGRES_DB:-twiggy}
+    ports:
+      # Reachable from this machine only.
+      - "127.0.0.1:${POSTGRES_PORT:-15432}:5432"
+    volumes:
+      # Survives "docker compose down". Only "down -v" deletes it.
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Checking over TCP avoids a false "healthy" during first-time setup.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # The image defaults to production.
+      APP_ENV: ${APP_ENV:-development}
+      # Fixed inside the container. APP_PORT in .env changes only the port on your machine.
+      APP_HOST: 0.0.0.0
+      APP_PORT: "8000"
+      # Between containers the host is the service name, not localhost.
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-twiggy}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-twiggy}
+    ports:
+      # Reachable from this machine only.
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  postgres-data:

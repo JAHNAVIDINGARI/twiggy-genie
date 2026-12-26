@@ -1,0 +1,198 @@
+"""Accounts, login tokens, profiles and rate limits."""
+
+import asyncio
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+from typing import Any
+from uuid import UUID, uuid4
+
+import jwt
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError
+from sqlalchemy import case, func, select, text
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.config import Settings
+from app.errors import DomainError
+from app.models import Cart, City, Profile, RateLimit, User
+from app.services.money import rupees, to_minor
+from app.services.policy import normalize_allergens, normalize_diet
+
+ISSUER = "twiggy-genie"
+hasher = PasswordHasher()  # Argon2id.
+# Checked when an email is unknown, so the response takes as long as for a real account.
+DUMMY_HASH = hasher.hash("no such user")
+
+
+def unauthorized() -> DomainError:
+    error = DomainError("UNAUTHORIZED", "Please log in again.", 401)
+    error.headers = {"WWW-Authenticate": "Bearer"}
+    return error
+
+
+def create_token(user: User, settings: Settings, ttl_seconds: int | None = None) -> str:
+    now = datetime.now(UTC)
+    claims = {
+        "iss": ISSUER,
+        "sub": str(user.id),
+        "ver": user.token_version,
+        "iat": now,
+        "exp": now + timedelta(seconds=ttl_seconds or settings.auth_token_ttl_seconds),
+    }
+    return jwt.encode(claims, settings.auth_token_secret.get_secret_value(), algorithm="HS256")
+
+
+async def authenticate(session: AsyncSession, header: str | None, settings: Settings) -> User:
+    """Return the user for an Authorization header. The only source of identity."""
+    scheme, _, token = (header or "").partition(" ")
+    if scheme.lower() != "bearer" or not token:
+        raise unauthorized()
+    try:
+        claims = jwt.decode(
+            token.strip(),
+            settings.auth_token_secret.get_secret_value(),
+            algorithms=["HS256"],
+            issuer=ISSUER,
+            options={"require": ["exp", "sub", "iss"]},
+        )
+        user_id = UUID(claims["sub"])
+    except (jwt.InvalidTokenError, ValueError):
+        raise unauthorized() from None
+    user = await session.get(User, user_id)
+    if user is None or claims.get("ver") != user.token_version:
+        raise unauthorized()
+    return user
+
+
+async def _create_user(
+    session: AsyncSession, email: str, password_hash: str | None, is_evaluation: bool
+) -> User:
+    user = User(email=email, password_hash=password_hash, is_evaluation=is_evaluation)
+    session.add(user)
+    try:
+        await session.flush()
+    except IntegrityError:
+        raise DomainError("EMAIL_IN_USE", "This email is already registered.", 409) from None
+    session.add_all([Profile(user_id=user.id), Cart(user_id=user.id)])
+    await session.flush()
+    return user
+
+
+async def register(session: AsyncSession, email: str, password: str) -> User:
+    password_hash = await asyncio.to_thread(hasher.hash, password)
+    return await _create_user(session, email.strip().lower(), password_hash, False)
+
+
+async def create_evaluation_user(session: AsyncSession, profile: dict[str, Any]) -> User:
+    user = await _create_user(session, f"eval-{uuid4().hex}@evaluation.invalid", None, True)
+    await update_profile(session, user.id, profile)
+    return user
+
+
+def _password_matches(password_hash: str, password: str) -> bool:
+    try:
+        return hasher.verify(password_hash, password)
+    except (VerificationError, InvalidHashError):
+        return False
+
+
+async def login(session: AsyncSession, email: str, password: str) -> User:
+    user = await session.scalar(select(User).where(User.email == email.strip().lower()))
+    stored = user.password_hash if user else None
+    matches = await asyncio.to_thread(_password_matches, stored or DUMMY_HASH, password)
+    if user is None or stored is None or not matches:
+        raise DomainError("INVALID_CREDENTIALS", "Wrong email or password.", 401)
+    return user
+
+
+async def logout(session: AsyncSession, user_id: UUID) -> None:
+    user = await session.get_one(User, user_id, with_for_update=True)
+    user.token_version += 1
+
+
+async def find_city(session: AsyncSession, name: str) -> City:
+    query = select(City).where(
+        City.normalized_name == " ".join(name.lower().split()), City.is_active
+    )
+    city = (await session.scalars(query.order_by(City.state))).first()
+    if city is None:
+        names = await session.scalars(select(City.name).where(City.is_active).order_by(City.name))
+        available = ", ".join(names) or "none yet"
+        raise DomainError("UNKNOWN_CITY", f"We do not deliver there. Cities: {available}.")
+    return city
+
+
+async def update_profile(session: AsyncSession, user_id: UUID, changes: dict[str, Any]) -> Profile:
+    """Apply an explicit user edit. Only the given fields change."""
+    profile = await session.get_one(Profile, user_id, with_for_update=True)
+    values = dict(changes)
+    if "diet" in values:
+        values["diet"] = normalize_diet(values["diet"])
+    if "allergens" in values:
+        values["allergens"] = normalize_allergens(values["allergens"] or [])
+    if "city" in values:
+        name = values.pop("city")
+        values["city_id"] = (await find_city(session, name)).id if name else None
+        if values["city_id"] != profile.city_id:
+            # Old coordinates would give wrong delivery times in the new city.
+            values.setdefault("latitude", None)
+            values.setdefault("longitude", None)
+    if "budget" in values:
+        budget = values.pop("budget")
+        values["budget_minor"] = to_minor(budget) if budget is not None else None
+    for name in ("latitude", "longitude"):
+        if values.get(name) is not None:
+            values[name] = Decimal(str(values[name]))
+    changed = {name for name, value in values.items() if getattr(profile, name) != value}
+    for name in changed:
+        setattr(profile, name, values[name])
+    if (profile.latitude is None) != (profile.longitude is None):
+        raise DomainError("INVALID_LOCATION", "Give both latitude and longitude, or neither.")
+    if changed & {"diet", "allergens", "city_id", "address", "latitude", "longitude"}:
+        profile.version += 1
+    await session.flush()
+    return profile
+
+
+async def describe_profile(session: AsyncSession, user: User) -> dict[str, Any]:
+    profile = await session.get_one(Profile, user.id)
+    city = await session.get(City, profile.city_id) if profile.city_id else None
+    return {
+        "user_id": str(user.id),
+        "email": user.email,
+        "is_evaluation": user.is_evaluation,
+        "name": profile.name,
+        "diet": profile.diet,
+        "allergens": profile.allergens,
+        "city": city.name if city else None,
+        "address": profile.address,
+        "latitude": float(profile.latitude) if profile.latitude is not None else None,
+        "longitude": float(profile.longitude) if profile.longitude is not None else None,
+        "budget": rupees(profile.budget_minor) if profile.budget_minor else None,
+        "preferred_cuisines": profile.preferred_cuisines,
+        "preferred_spice": profile.preferred_spice,
+        "liked_dishes": profile.liked_dishes,
+        "disliked_dishes": profile.disliked_dishes,
+    }
+
+
+async def check_rate_limit(session: AsyncSession, bucket: str, limit: int) -> None:
+    """Count this request in the current minute. Commits, so refused requests count too."""
+    window = func.date_trunc("minute", func.clock_timestamp())
+    query = insert(RateLimit).values(bucket=bucket[:200], window_start=window, count=1)
+    same_window = RateLimit.window_start == query.excluded.window_start
+    query = query.on_conflict_do_update(
+        index_elements=[RateLimit.bucket],
+        set_={
+            "window_start": query.excluded.window_start,
+            "count": case((same_window, RateLimit.count + 1), else_=text("1")),
+        },
+    ).returning(RateLimit.count)
+    count = await session.scalar(query)
+    await session.commit()
+    if count > limit:
+        error = DomainError("RATE_LIMITED", "Too many requests. Try again in a minute.", 429)
+        error.headers = {"Retry-After": "60"}
+        raise error
