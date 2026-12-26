@@ -1,0 +1,119 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { useSession } from "@/components/session";
+import { api, messageOf, type Profile } from "@/lib/api";
+
+const DIETS = [["veg", "Vegetarian"], ["jain", "Jain"], ["eggetarian", "Vegetarian and egg"], ["nonveg", "Everything"]];
+const ALLERGENS = [
+  ["peanut", "Peanut"], ["tree_nut", "Tree nuts"], ["dairy", "Dairy"], ["gluten", "Gluten"],
+  ["egg", "Egg"], ["soy", "Soy"], ["shellfish", "Shellfish"],
+];
+const list = (value: FormDataEntryValue | null) => String(value ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+
+export default function ProfilePage() {
+  const { profile, setProfile, refreshCart, signOut } = useSession();
+  const [cities, setCities] = useState<{ name: string }[] | null>(null);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => {
+    api<{ name: string }[]>("GET", "/api/cities").then(setCities).catch((e) => setError(messageOf(e)));
+  }, []);
+  // Wait for the cities: filling the form in later could undo choices the user already made.
+  if (!profile || !cities)
+    return <p role={error ? "alert" : "status"} className="p-6 text-soft">{error || "Loading…"}</p>;
+  const others = profile.allergens.filter((a) => !ALLERGENS.some(([code]) => code === a));
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setMessage("");
+    setError("");
+    try {
+      setProfile(
+        await api<Profile>("PATCH", "/api/me", {
+          name: form.get("name") || "",
+          diet: form.get("diet"),
+          allergens: [...form.getAll("allergens"), ...list(form.get("other"))],
+          city: form.get("city") || null,
+          address: form.get("address") || null,
+          budget: form.get("budget") ? Number(form.get("budget")) : null,
+          preferred_cuisines: list(form.get("cuisines")),
+          preferred_spice: form.get("spice") ? Number(form.get("spice")) : null,
+        }),
+      );
+      await refreshCart();
+      setMessage("Saved. Genie will use this from now on.");
+    } catch (e) {
+      setError(messageOf(e));
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-6">
+      <h1 className="text-2xl font-bold">Profile</h1>
+      <p className="mt-1 text-sm text-soft">Diet and allergies are always enforced. Genie cannot override them.</p>
+      <form onSubmit={save} className="mt-5 space-y-5">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="name">Name</label>
+            <input className="field" id="name" name="name" defaultValue={profile.name ?? ""} maxLength={100} />
+          </div>
+          <div>
+            <label className="label" htmlFor="diet">Diet</label>
+            <select className="field" id="diet" name="diet" defaultValue={profile.diet ?? "nonveg"}>
+              {DIETS.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
+            </select>
+          </div>
+        </div>
+        <fieldset>
+          <legend className="label">Allergies</legend>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {ALLERGENS.map(([v, n]) => (
+              <label key={v} className="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="allergens" value={v} defaultChecked={profile.allergens.includes(v)}
+                  className="size-4 accent-leaf" />
+                {n}
+              </label>
+            ))}
+          </div>
+          <label className="label mt-3" htmlFor="other">Other allergies</label>
+          <input className="field" id="other" name="other" defaultValue={others.join(", ")} />
+          <p className="mt-1 text-sm text-soft">
+            Restaurants do not list other allergens, so adding one blocks every dish we cannot check.
+          </p>
+        </fieldset>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="city">City</label>
+            <select className="field" id="city" name="city" defaultValue={profile.city ?? ""}>
+              <option value="">Choose a city</option>
+              {cities.map((c) => <option key={c.name}>{c.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="label" htmlFor="budget">Budget per order (₹)</label>
+            <input className="field" id="budget" name="budget" type="number" min={1} defaultValue={profile.budget ?? ""} />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="label" htmlFor="address">Address</label>
+            <input className="field" id="address" name="address" defaultValue={profile.address ?? ""} maxLength={300} />
+          </div>
+          <div>
+            <label className="label" htmlFor="cuisines">Favourite cuisines</label>
+            <input className="field" id="cuisines" name="cuisines" defaultValue={profile.preferred_cuisines.join(", ")}
+              placeholder="South Indian, Chinese" />
+          </div>
+          <div>
+            <label className="label" htmlFor="spice">Spice you like (1 to 5)</label>
+            <input className="field" id="spice" name="spice" type="number" min={1} max={5} defaultValue={profile.preferred_spice ?? ""} />
+          </div>
+        </div>
+        {error && <p role="alert" className="text-sm text-chilli">{error}</p>}
+        <p role="status" className="text-sm text-leaf">{message}</p>
+        <button className="btn-main">Save profile</button>
+        <button type="button" className="btn-plain ml-2" onClick={signOut}>Log out</button>
+      </form>
+    </div>
+  );
+}
