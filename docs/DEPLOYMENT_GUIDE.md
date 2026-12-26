@@ -1,0 +1,63 @@
+# Deployment guide
+
+Nothing has been deployed yet. These steps have not been tried on the real services, so check each one as you go. Steps 1, 3 and 4 need your own accounts, and some plans cost money.
+
+The plan: PostgreSQL on [Neon](https://neon.tech), the backend on [Render](https://render.com), and the web app on [Vercel](https://vercel.com). Any host that runs a Docker image will do for the backend.
+
+## 0. Push the code
+
+Commit and push to a GitHub repository first. Check that `.env` is not included: `git status --ignored` must list it under ignored files.
+
+## 1. Database
+
+1. Create a PostgreSQL 16 database in Singapore or Mumbai.
+2. Copy the **direct** connection string, not the pooled one.
+3. Change it into this form. Remove everything after `?`.
+
+   ```text
+   postgresql+asyncpg://USER:PASSWORD@HOST/DATABASE
+   ```
+
+## 2. Create the tables and load the dataset
+
+Run this on your computer. The settings last until you close the window.
+
+```powershell
+cd backend
+$env:DATABASE_URL = "postgresql+asyncpg://USER:PASSWORD@HOST/DATABASE"
+$env:DATABASE_SSL_MODE = "verify-full"
+uv run alembic upgrade head
+uv run python -m app.services.ingestion ..\1797832421911-twiggy_genie_v1\twiggy_genie_v1 --cities ..\data\cities.json
+```
+
+The last command must report 120 restaurants and 3,000 dishes added.
+
+## 3. Backend on Render
+
+1. Choose **New > Blueprint** and select the repository. Render reads [render.yaml](../render.yaml).
+2. Enter `DATABASE_URL` and the `LLM_` values from [.env.example](../.env.example). For `APP_CORS_ORIGINS`, enter `https://example.com` for now.
+3. Open `https://YOUR-API/health/ready`. It must say `ready`.
+
+The free plan sleeps when nobody uses it. The first request is then slow and simulated deliveries pause, so the blueprint asks for a paid plan.
+
+## 4. Web app on Vercel
+
+1. Import the repository and set the root directory to `frontend`.
+2. Add `NEXT_PUBLIC_API_BASE_URL` with the address of the backend, then deploy.
+3. In Render, set `APP_CORS_ORIGINS` to the address of the web app, with no slash at the end.
+
+## 5. Check the live product
+
+- [ ] Open the web app on a phone and use "Try it without an account".
+- [ ] Order by chat and watch the order move to Delivered.
+- [ ] Connect an outside MCP client to `https://YOUR-API/mcp`. See [README.md](../README.md).
+- [ ] Run the evaluation, which costs LLM usage: `uv run python ../evals/run.py --url https://YOUR-API`
+- [ ] Set a spending limit with your LLM provider. The link must stay up until 31 January.
+
+## Turning things off in a hurry
+
+Change one of these in Render and let it restart: `AGENT_ENABLED`, `MCP_WRITES_ENABLED`, `ORDER_PLACEMENT_ENABLED`, `EVAL_TOKEN_ENABLED`.
+
+## Going back
+
+Render and Vercel can both redeploy an earlier version. Database migrations are not undone by that.
