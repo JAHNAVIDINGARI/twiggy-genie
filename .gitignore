@@ -1,0 +1,91 @@
+# ---- Secrets and local configuration ----
+.env
+.env.*
+!.env.example
+!.env.*.example
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.eggs/
+
+# Test, lint and type-check caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# ---- Next.js / Node ----
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+.npm/
+.pnpm-store/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Playwright output
+playwright-report/
+test-results/
+
+# ---- Build output and coverage (Python and Node) ----
+build/
+dist/
+out/
+coverage/
+
+# ---- Docker ----
+docker-compose.override.yml
+compose.override.yaml
+compose.override.yml
+
+# ---- Local databases and dumps ----
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+pgdata/
+postgres-data/
+
+# LangGraph local dev state
+.langgraph_api/
+
+# ---- Logs and temporary files ----
+logs/
+*.log
+tmp/
+*.tmp
+*.bak
+
+# ---- Editors, tools and OS ----
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+.idea/
+*.swp
+.claude/settings.local.json
+CLAUDE.local.md
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Dataset archive ----
+# The extracted dataset is tracked; the original download is redundant.
+/*-twiggy_genie_v1.zip

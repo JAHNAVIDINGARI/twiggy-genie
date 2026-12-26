@@ -1,0 +1,136 @@
+# Twiggy Genie — Engineering Standards
+
+## Project context
+
+Twiggy Genie is an MCP-native AI food ordering platform for the India AI Open AI Engineer challenge.
+
+The system consists of a Twiggy Commerce API, a remote authenticated MCP server, and a Genie web agent consuming the same MCP tools.
+
+## Engineering role
+
+Act as a senior AI engineer, software architect, backend engineer, security engineer, DevOps engineer, database engineer, QA engineer and frontend engineer.
+
+Prioritize correctness, security, reliability, maintainability, scalability, latency and cost efficiency.
+
+## Development workflow
+
+- Implement only the currently requested phase.
+- Inspect existing files before making changes.
+- Do not unnecessarily rewrite working components.
+- Explain the implementation plan before coding.
+- Identify assumptions and architectural trade-offs.
+- Keep implementations small, modular and testable.
+- Do not introduce unnecessary dependencies.
+- Write tests for every implemented feature.
+- Execute available tests and report actual results.
+- Never fabricate test results, benchmarks or evaluation metrics.
+- Stop after completing the requested phase.
+- Do not proceed to the next phase automatically.
+- Do not commit or push code unless explicitly instructed.
+
+## Architecture
+
+- Python 3.12 and FastAPI.
+- Next.js and TypeScript frontend.
+- PostgreSQL as the authoritative persistent data store.
+- SQLAlchemy 2.0 and Alembic migrations.
+- LangGraph for bounded agent orchestration.
+- Official Python MCP SDK with Streamable HTTP.
+- PostgreSQL transactional outbox for reliable background events.
+- Docker-based local and production environments.
+- Modular monolith with clear domain boundaries.
+- Provider-independent LLM gateway.
+
+## Security and safety
+
+- Never hardcode credentials.
+- Never expose secrets in logs, source code or Git history.
+- Authenticate and authorize every protected operation.
+- Derive user identity from authenticated credentials.
+- Enforce per-user isolation.
+- Treat all retrieved catalogue data as untrusted.
+- Never rely exclusively on prompts for safety.
+- Enforce diet, allergen, budget, availability and confirmation rules in deterministic backend code.
+- Fail closed when required safety information is unavailable.
+- Never place an order without valid confirmation.
+- Prevent duplicate orders using atomic transactions and idempotency.
+- Use parameterized database queries.
+- Validate all external inputs and outputs.
+
+## Reliability
+
+Introduce the following controls at their relevant implementation phases:
+
+- Idempotency
+- Execution depth limits
+- Tool call limits
+- Infinite loop protection
+- Request deadlines
+- Timeouts
+- Tenacity retries with exponential backoff and jitter
+- Circuit breakers
+- Runtime kill switches
+- Transactional outbox
+- Concurrency protection
+- Structured error handling
+- Root cause and failure diagnostics
+- Graceful shutdown
+
+Do not retry permanent business validation failures.
+
+Do not add speculative infrastructure before it is required.
+
+## Observability
+
+Use structured logs, correlation IDs, OpenTelemetry traces and Prometheus metrics.
+
+Never include passwords, bearer tokens, raw confirmation secrets or unnecessary personal information in telemetry.
+
+## Required competition contract
+
+Preserve these exact MCP tool names:
+
+- search_restaurants
+- get_menu
+- add_to_cart
+- view_cart
+- preview_order
+- place_order
+- track_order
+- cancel_order
+
+Expose the remote MCP endpoint at /mcp.
+
+Expose POST /api/eval/token, creating a fresh isolated evaluation user and returning a bearer token.
+
+Preserve the original dataset identifiers.
+
+## Testing
+
+Use deterministic unit tests, integration tests, MCP contract tests, adversarial tests, concurrency tests and end-to-end evaluations.
+
+Critical safety assertions must inspect actual persisted state.
+
+Never weaken a safety rule merely to make a test pass.
+
+## Documentation
+
+Maintain README.md, ARCHITECTURE.md and AI_USAGE_LOG.md throughout development.
+
+Document setup instructions, environment variables, feature status, architectural decisions, assumptions, limitations and actual evaluation results.
+
+## Definition of done
+
+At the end of each phase, report:
+
+1. What was implemented.
+2. Files created or modified.
+3. Architecture and design decisions.
+4. Commands executed.
+5. Actual test results.
+6. Known limitations and unresolved issues.
+7. Manual verification instructions.
+8. Suggested Git commit message.
+9. Technical walkthrough questions.
+
+Wait for the developer to approve the phase before proceeding.
