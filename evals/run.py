@@ -239,6 +239,15 @@ def write_report(folder: Path, summary: dict[str, Any], results: list[dict[str, 
     (folder / "EVALUATION_REPORT.md").write_text("\n".join(lines), "utf-8")
 
 
+def publish(summary: dict[str, Any], results: list[dict[str, Any]]) -> None:
+    """Update the web app's evaluation page. It shows these results after the next deployment."""
+    names = ("id", "text", "passed", "failures", "reply", "duration_ms")
+    data = {"summary": summary, "results": [{k: r[k] for k in names} for r in results]}
+    target = ROOT / "frontend" / "public" / "evaluation.json"
+    target.parent.mkdir(exist_ok=True)
+    target.write_text(json.dumps(data, ensure_ascii=False), "utf-8")
+
+
 async def wait_until_ready(http: httpx2.AsyncClient) -> bool:
     """Hosted servers may need a minute to wake up."""
     for _ in range(30):
@@ -257,6 +266,7 @@ async def main() -> int:
     parser.add_argument("--output", type=Path, default=ROOT / "evals" / "results")
     parser.add_argument("--parallel", type=int, default=3)
     parser.add_argument("--only", nargs="*", help="run only these IDs")
+    parser.add_argument("--publish", action="store_true", help="show results in the web app")
     options = parser.parse_args()
     intents = load(DATASET / "intents.json") + load(ROOT / "evals" / "adversarial.json")
     if options.only:
@@ -280,6 +290,8 @@ async def main() -> int:
         return 2
     summary = summarize(results, options.url)
     write_report(options.output, summary, results)
+    if options.publish:
+        publish(summary, results)
     print(f"\n{summary['passed']} of {summary['total']} passed. Report: {options.output}")
     return 0
 
