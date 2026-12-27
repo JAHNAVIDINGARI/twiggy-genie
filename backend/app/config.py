@@ -83,6 +83,13 @@ class Settings(BaseSettings):
         default=86400, ge=60, validation_alias="AUTH_TOKEN_TTL_SECONDS"
     )
 
+    # Sends password reset links through Brevo. Without both, resets are off outside development.
+    email_api_key: SecretStr | None = Field(default=None, validation_alias="EMAIL_API_KEY")
+    email_from: str | None = Field(default=None, validation_alias="EMAIL_FROM")
+    password_reset_ttl_seconds: int = Field(
+        default=1800, ge=60, validation_alias="PASSWORD_RESET_TTL_SECONDS"
+    )
+
     # Off switches for parts of the system.
     eval_token_enabled: bool = Field(default=True, validation_alias="EVAL_TOKEN_ENABLED")
     order_placement_enabled: bool = Field(default=True, validation_alias="ORDER_PLACEMENT_ENABLED")
@@ -191,6 +198,12 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
+    def check_email(self) -> "Settings":
+        if bool(self.email_api_key) != bool(self.email_from):
+            raise ValueError("EMAIL_API_KEY and EMAIL_FROM must be set together")
+        return self
+
+    @model_validator(mode="after")
     def check_llm(self) -> "Settings":
         if self.llm_provider == "anthropic":
             if not self.llm_api_key:
@@ -210,6 +223,16 @@ class Settings(BaseSettings):
         if self.cors_origins is not None:
             return self.cors_origins
         return (LOCAL_FRONTEND,) if self.env == "development" else ()
+
+    @property
+    def web_url(self) -> str | None:
+        """The web app's address, for links in emails: the first allowed origin."""
+        return next((origin for origin in self.allowed_origins if origin != "*"), None)
+
+    @property
+    def email_enabled(self) -> bool:
+        # In development, the email is written to the log instead.
+        return bool(self.web_url and (self.email_api_key or self.env == "development"))
 
     @property
     def database_uses_tls(self) -> bool:

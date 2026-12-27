@@ -26,6 +26,11 @@ services:
         generateValue: true
       - key: ADMIN_KEY
         generateValue: true
+      # Optional: password reset emails. See docs/DEPLOYMENT_GUIDE.md
+      - key: EMAIL_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
       - key: LLM_PROVIDER
         sync: false
       - key: LLM_MODEL

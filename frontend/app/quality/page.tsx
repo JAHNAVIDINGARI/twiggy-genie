@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 type Report = {
   summary: {
     run_at: string; models: string[]; passed: number; total: number; median_ms: number; p95_ms: number;
-    cost_usd: number; rules: Record<string, { passed: number; total: number }>;
+    cost_usd: number; constraint_violations?: number; average_tool_calls?: number; rules: Record<string, { passed: number; total: number }>;
   };
   results: { id: string | number; text: string; passed: boolean; failures: Record<string, string>; reply: string }[];
 };
@@ -43,6 +43,8 @@ export default function Quality() {
             {new Date(report.summary.run_at).toLocaleString("en-IN")} · {report.summary.models.join(", ")} · first answer{" "}
             {seconds(report.summary.median_ms)} at the median, {seconds(report.summary.p95_ms)} at the 95th percentile · about $
             {report.summary.cost_usd} in total
+            {report.summary.constraint_violations !== undefined && ` · constraint violations: ${report.summary.constraint_violations}`}
+            {report.summary.average_tool_calls !== undefined && ` · ${report.summary.average_tool_calls} tool calls per request on average`}
           </p>
           <table className="w-full text-sm">
             <caption className="pb-2 text-left font-semibold">Checks</caption>

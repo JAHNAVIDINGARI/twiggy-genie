@@ -42,7 +42,7 @@ def clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     """Stop the developer's own environment and .env file from affecting tests."""
     for name in list(os.environ):
         if name.upper().startswith(
-            ("APP_", "DATABASE_", "LLM_", "MCP_", "AGENT_", "ADMIN_", "OTEL_")
+            ("APP_", "DATABASE_", "LLM_", "MCP_", "AGENT_", "ADMIN_", "OTEL_", "EMAIL_")
         ):
             monkeypatch.delenv(name)
     monkeypatch.setitem(Settings.model_config, "env_file", None)

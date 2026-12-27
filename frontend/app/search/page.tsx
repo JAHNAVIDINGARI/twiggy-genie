@@ -2,7 +2,10 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { DishList } from "@/components/cards";
+import { Icon } from "@/components/icons";
 import { api, messageOf, type Menu, type SearchResult } from "@/lib/api";
+
+const CUISINES = ["Biryani", "Chinese", "Desserts", "Healthy", "North Indian", "Seafood", "South Indian", "Street Food"];
 
 export default function Search() {
   const [result, setResult] = useState<SearchResult | null>(null);
@@ -44,20 +47,42 @@ export default function Search() {
   return (
     <div className="mx-auto max-w-3xl space-y-5 px-4 py-6">
       <h1 className="text-2xl font-bold">Search</h1>
-      <form onSubmit={submit} className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
-        <div>
-          <label className="label" htmlFor="query">Dish, cuisine or restaurant</label>
+      <form onSubmit={submit} className="card grid grid-cols-2 gap-3 p-4 sm:grid-cols-6 sm:items-end">
+        <div className="col-span-2 sm:col-span-4">
+          <label className="label" htmlFor="query">Dish or restaurant</label>
           <input className="field" id="query" name="query" maxLength={200} />
         </div>
+        <div className="col-span-2">
+          <label className="label" htmlFor="cuisine">Cuisine</label>
+          <select className="field" id="cuisine" name="cuisine">
+            <option value="">Any cuisine</option>
+            {CUISINES.map((c) => <option key={c}>{c}</option>)}
+          </select>
+        </div>
+        <div className="sm:col-span-2">
+          <label className="label" htmlFor="diet">Food type</label>
+          <select className="field" id="diet" name="diet">
+            <option value="">All that suits me</option>
+            <option value="veg">Vegetarian</option>
+            <option value="jain">Jain</option>
+          </select>
+        </div>
         <div>
-          <label className="label" htmlFor="max_price">Highest price (₹)</label>
+          <label className="label" htmlFor="min_rating">Rating</label>
+          <select className="field" id="min_rating" name="min_rating">
+            <option value="">Any</option>
+            {["3.5", "4", "4.5"].map((r) => <option key={r} value={r}>{r}+ ★</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="max_price">Max price (₹)</label>
           <input className="field" id="max_price" name="max_price" type="number" min={1} />
         </div>
         <div>
           <label className="label" htmlFor="max_eta_minutes">Within (min)</label>
           <input className="field" id="max_eta_minutes" name="max_eta_minutes" type="number" min={1} />
         </div>
-        <button className="btn-main" disabled={busy}>Search</button>
+        <button className="btn-main" disabled={busy}><Icon name="search" className="size-4" /> Search</button>
       </form>
       {error && <p role="alert" className="rounded-lg bg-blush p-3 text-sm text-chilli">{error}</p>}
       {menu ? (

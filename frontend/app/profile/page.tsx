@@ -53,7 +53,7 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-2xl px-4 py-6">
       <h1 className="text-2xl font-bold">Profile</h1>
       <p className="mt-1 text-sm text-soft">Diet and allergies are always enforced. Genie cannot override them.</p>
-      <form onSubmit={save} className="mt-5 space-y-5">
+      <form onSubmit={save} className="card mt-5 space-y-6 p-4 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="name">Name</label>
@@ -68,9 +68,9 @@ export default function ProfilePage() {
         </div>
         <fieldset>
           <legend className="label">Allergies</legend>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
+          <div className="flex flex-wrap gap-2">
             {ALLERGENS.map(([v, n]) => (
-              <label key={v} className="flex items-center gap-2 text-sm">
+              <label key={v} className="flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-line px-3 text-sm transition-colors hover:border-leaf has-checked:border-leaf has-checked:bg-mint has-checked:font-medium">
                 <input type="checkbox" name="allergens" value={v} defaultChecked={profile.allergens.includes(v)}
                   className="size-4 accent-leaf" />
                 {n}

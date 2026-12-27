@@ -165,6 +165,15 @@ def test_invented_prices_are_corrected(live_url, model):
     assert user.say("dinner")["message"] == "Here is what I found."
 
 
+def test_instructions_are_never_shown(live_url, model):
+    user = Chatter(live_url, diet="veg", city="Bengaluru")
+    copied = "Reply with one short question that names those dishes and lets the user pick."
+    model.answers = [copied, "Which one: Masala Dosa or Idli?"]
+    assert user.say("order it")["message"] == "Which one: Masala Dosa or Idli?"
+    model.answers = [copied, copied]
+    assert "names those dishes" not in user.say("order it")["message"]
+
+
 def test_loops_are_stopped(live_url, model):
     user = Chatter(live_url, diet="veg", city="Bengaluru")
     same = [("search_restaurants", {"query": "dosa"})]

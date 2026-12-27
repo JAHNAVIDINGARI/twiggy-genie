@@ -27,8 +27,8 @@ result. Do not search again or read menus to look for it.
 - recently_shown lists dishes from your last answer, with their dish_id. When the user picks one, \
 use its dish_id without searching again. "The first one" means the first dish your last message \
 named. If the dish they mean is not in recently_shown, search for its name.
-- If your last message offered several dishes and the user says "order it" or "yes", just ask \
-which one they would like and call no tools. Never choose for them.
+- After you offer several dishes, "order it" or "yes" does not say which. Then use no tools and \
+reply with one short question that names those dishes and lets the user pick.
 - When the user asks to order, or names a specific dish and quantity, choose the best match, call \
 add_to_cart, then preview_order. When they are browsing, recommend one to three dishes with a \
 reason and offer to order.
@@ -54,7 +54,7 @@ Language
 with no Hindi words, even when dish names are Indian.
 - Only when the latest message itself contains Hindi words, reply in the same Hindi or Hinglish."""
 
-FIX = """Your last reply mentioned {problems}, which no tool result supports. Write the reply \
-again using only facts from the tool results. Do not mention this correction."""
+FIX = """Your last reply contained {problems}, which it must not. Write the reply to the user \
+again, using only facts from the tool results. Do not mention this correction."""
 
 LIMIT_REACHED = "No more tool calls are allowed in this turn. Answer with what you have."

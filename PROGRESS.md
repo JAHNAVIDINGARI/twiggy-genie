@@ -22,26 +22,23 @@ Last updated: 2026-12-27. Read this first when resuming work.
 | 20: Reliability controls | Built and tested: rate limits, circuit breaker, basic search when the model is down, and off switches that work without a restart |
 | 21: Observability | Built. Metrics, the Grafana dashboard and trace export were each checked locally |
 | 22: Evaluations | Runner, 10 extra cases and results page built. Sample intents 1 to 25: 25 of 25 passed with Gemini 3.5 Flash-Lite. Intents 26 to 40 and the extra cases have not been run |
-| 23: Quality and security | 223 backend tests, 20 browser test runs, load test, linting and dependency audits. No independent security review |
+| 23: Quality and security | 235 backend tests, 30 browser test runs, load test, linting and dependency audits. No independent security review |
 | 24: Bonus features | Built: live steps, live tracking, voice (not tried with a microphone), preferences, group ordering, weather, meal planner, safety passport, reasons, alternatives, MCP playground, order trust record, evaluation page, working without the model. Hinglish and time of day depend on the model |
-| 25: Deployment | Settings and guide written, not tried. CI has never run |
-| 26: Live checks | Not started. Needs a deployment |
-| 27: Submission | Texts drafted in [docs/SUBMISSION.md](docs/SUBMISSION.md). Links are missing |
+| 25: Deployment | Live on Neon, Render and Vercel, on free plans. CI passes |
+| 26: Live checks | Passed on 27 December 2026 for the first live version. Repeat after each Manual Deploy on Render |
+| 27: Submission | Texts drafted in [docs/SUBMISSION.md](docs/SUBMISSION.md). Links are filled in. The declaration is with the developer |
 
 ## Blocked on the developer
 
-1. **Official brief.** It decides tool parameters, the evaluation token format and the high-value rule.
-2. **LLM for the live site.** Gemini's free tier works locally but allows only 15 calls a minute, and one message uses several.
-3. **Hosting accounts**, and approval to commit, push and publish.
+1. **Declaration.** Complete it in [docs/SUBMISSION.md](docs/SUBMISSION.md) and submit.
+2. **Render.** Add `EMAIL_API_KEY` and `EMAIL_FROM`, then click **Manual Deploy**.
 
-The deadline is the night of 27 December 2026.
+The deadline is the night of 27 December 2026. The app must stay online until 31 January.
 
 ## Next actions
 
-1. Run the remaining 25 cases. On a free tier, use `--parallel 1 --pause 30`.
-2. Compare the MCP tools and `/api/eval/token` with the brief, and fix differences.
-3. Push, deploy, and test `/mcp` from outside.
-4. Fill in the links in [docs/SUBMISSION.md](docs/SUBMISSION.md) and submit.
+1. Repeat the live checks after the next deployment, including a password reset.
+2. Run sample intents 26 to 40 and the 10 extra cases. On a free tier, use `--parallel 1 --pause 30`.
 
 ## Failing tests
 

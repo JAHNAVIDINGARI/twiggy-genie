@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from app import mcp_outputs as outputs
 from app.errors import AppError, error_response
 from app.services import cart, catalogue, orders, switches, users
 
@@ -94,7 +95,7 @@ def create_mcp_server(app: FastAPI) -> MCPServer:
         max_eta_minutes: Annotated[int | None, Field(ge=1, le=1000)] = None,
         min_rating: Annotated[float | None, Field(ge=0, le=5)] = None,
         limit: Annotated[int, Field(ge=1, le=20)] = 5,
-    ) -> CallToolResult:
+    ) -> Annotated[CallToolResult, outputs.SearchOutput]:
         """Find open restaurants and up to three suitable dishes at each.
 
         Only dishes that fit the user's diet and allergies are returned.
@@ -121,7 +122,7 @@ def create_mcp_server(app: FastAPI) -> MCPServer:
     @server.tool(annotations=READ)
     async def get_menu(
         ctx: Context, restaurant_id: Annotated[str, Field(max_length=64, examples=["R001"])]
-    ) -> CallToolResult:
+    ) -> Annotated[CallToolResult, outputs.MenuOutput]:
         """List a restaurant's dishes. Unsuitable ones are listed separately with the reason."""
         return await run(ctx, lambda s, user_id: catalogue.menu(s, user_id, restaurant_id))
 
@@ -135,7 +136,7 @@ def create_mcp_server(app: FastAPI) -> MCPServer:
             Field(description="add increases the quantity; set replaces it, and 0 removes"),
         ] = "add",
         exclude_allergens: Allergens = None,
-    ) -> CallToolResult:
+    ) -> Annotated[CallToolResult, outputs.CartOutput]:
         """Add a dish to the cart, or change its quantity. One restaurant per cart."""
         return await run(
             ctx,
@@ -146,12 +147,12 @@ def create_mcp_server(app: FastAPI) -> MCPServer:
         )
 
     @server.tool(annotations=READ)
-    async def view_cart(ctx: Context) -> CallToolResult:
+    async def view_cart(ctx: Context) -> Annotated[CallToolResult, outputs.CartOutput]:
         """Show the cart with current prices, total and safety checks."""
         return await run(ctx, cart.view_cart)
 
     @server.tool(annotations=WRITE)
-    async def preview_order(ctx: Context) -> CallToolResult:
+    async def preview_order(ctx: Context) -> Annotated[CallToolResult, outputs.PreviewOutput]:
         """Check the cart and get a confirmation_id. Nothing is ordered yet.
 
         Show the result to the user and ask if they want to order.
@@ -164,7 +165,7 @@ def create_mcp_server(app: FastAPI) -> MCPServer:
         confirmation_id: Annotated[
             str, Field(max_length=100, description="From preview_order, after the user said yes")
         ],
-    ) -> CallToolResult:
+    ) -> Annotated[CallToolResult, outputs.PlaceOutput]:
         """Place the previewed order. Only after the user has clearly agreed.
 
         Repeating the same confirmation_id returns the same order, never a second one.
@@ -179,14 +180,14 @@ def create_mcp_server(app: FastAPI) -> MCPServer:
         order_id: Annotated[
             str | None, Field(max_length=64, description="Defaults to the latest order")
         ] = None,
-    ) -> CallToolResult:
+    ) -> Annotated[CallToolResult, outputs.OrderOutput]:
         """Show an order's status and history. Delivery is simulated."""
         return await run(ctx, lambda s, user_id: orders.track(s, user_id, order_id))
 
     @server.tool(annotations=DESTRUCTIVE)
     async def cancel_order(
         ctx: Context, order_id: Annotated[str, Field(max_length=64)]
-    ) -> CallToolResult:
+    ) -> Annotated[CallToolResult, outputs.OrderOutput]:
         """Cancel an order. Possible until the restaurant starts preparing it."""
         return await run(ctx, lambda s, user_id: orders.cancel(s, user_id, order_id), writes=True)
 

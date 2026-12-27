@@ -5,6 +5,7 @@ import {
   api, messageOf, money, stream,
   type Cards, type Cart, type Check, type Dish, type Line, type Order,
 } from "@/lib/api";
+import { Icon } from "./icons";
 import { useSession } from "./session";
 
 /** The square-and-dot mark used on Indian food packaging. */
@@ -49,13 +50,15 @@ export function DishRow({ dish, onAdd }: { dish: Dish; onAdd?: (dish: Dish) => P
         <span className="mt-0.5"><VegMark type={dish.veg_type} /></span>
         <div className="min-w-0 flex-1">
           <p className="font-medium">{dish.name}</p>
-          <p className="text-sm text-soft">
-            {money(dish.price)}
-            {dish.eta_minutes !== undefined && ` · about ${dish.eta_minutes} min`}
-            {dish.rating !== null && ` · ${dish.rating} ★`}
-            {` · spice ${dish.spice_level}/5`}
+          <p className="font-semibold text-leaf tabular-nums">{money(dish.price)}</p>
+          <p className="mt-1 flex flex-wrap gap-1.5">
+            {dish.eta_minutes !== undefined && (
+              <span className="tag"><Icon name="clock" className="size-3.5" />about {dish.eta_minutes} min</span>
+            )}
+            {dish.rating !== null && <span className="tag">{dish.rating} ★</span>}
+            <span className="tag"><Icon name="flame" className="size-3.5" />spice {dish.spice_level}/5</span>
           </p>
-          <p className="text-sm text-soft">
+          <p className="mt-1 text-sm text-soft">
             {dish.allergens.length ? `Lists ${dish.allergens.map(words).join(", ")}` : "No listed allergens"}
           </p>
           {!!dish.reasons?.length && (

@@ -2,17 +2,18 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ReplyCards } from "@/components/cards";
+import { Icon, Logo, type IconName } from "@/components/icons";
 import { useSession } from "@/components/session";
 import { Trace } from "@/components/trace";
 import { VoiceButton } from "@/components/voice";
 import { api, messageOf, stream, type ChatMessage, type Pending, type Step } from "@/lib/api";
 
 const KEY = "twiggy-conversation";
-const IDEAS = [
-  "Something spicy under 300 that arrives in 30 minutes",
-  "Mujhe halka veg lunch chahiye",
-  "Chicken biryani for two",
-  "What is the status of my order?",
+const IDEAS: [string, IconName][] = [
+  ["Something spicy under 300 that arrives in 30 minutes", "flame"],
+  ["Mujhe halka veg lunch chahiye", "leaf"],
+  ["Chicken biryani for two", "people"],
+  ["What is the status of my order?", "clock"],
 ];
 type Conversation = { conversation_id: string; title: string; messages: ChatMessage[]; pending: Pending | null };
 
@@ -35,6 +36,8 @@ export default function Genie() {
   const [progress, setProgress] = useState<string | null>(null);
   const [steps, setSteps] = useState<Step[]>([]);
   const [error, setError] = useState("");
+  const [asking, setAsking] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const question = useRef<HTMLParagraphElement>(null);
   const busy = progress !== null;
@@ -53,6 +56,7 @@ export default function Genie() {
   }, [messages, steps, busy, progress, pending, error]);
 
   async function open(id: string) {
+    setAsking(false);
     const data = await api<Conversation>("GET", `/api/conversations/${id}`);
     setConversation(id);
     setMessages(data.messages);
@@ -66,16 +70,31 @@ export default function Genie() {
     setMessages([]);
     setPending(null);
     setError("");
+    setAsking(false);
+  }
+
+  async function remove() {
+    setDeleting(true);
+    try {
+      await api("DELETE", `/api/conversations/${conversation}`);
+      setPast((list) => list.filter((c) => c.conversation_id !== conversation));
+      startNew();
+    } catch (e) {
+      setAsking(false);
+      setError(messageOf(e));
+    }
+    setDeleting(false);
   }
 
   async function send(message: string, action?: Pending) {
-    if (busy || (!message.trim() && !action)) return;
+    if (busy || deleting || (!message.trim() && !action)) return;
     const before = pending;
     setMessages((m) => [...m, { role: "user", content: action ? "Yes, confirm." : message }]);
     setPending(null);
     setText("");
     setError("");
     setSteps([]);
+    setAsking(false);
     setProgress("Starting");
     let finished = false;
     let started = false;
@@ -124,16 +143,24 @@ export default function Genie() {
   return (
     <div className="mx-auto flex h-full max-w-3xl flex-col px-4">
       <div className="flex items-center justify-between gap-3 py-3 text-sm">
-        <label className="flex min-w-0 items-center gap-2">
-          <span className="sr-only">Conversation</span>
-          <select
-            className="field max-w-60 truncate" value={conversation ?? ""} disabled={busy}
-            onChange={(e) => (e.target.value ? open(e.target.value).catch((x) => setError(messageOf(x))) : startNew())}
-          >
-            <option value="">New conversation</option>
-            {past.map((c) => <option key={c.conversation_id} value={c.conversation_id}>{c.title}</option>)}
-          </select>
-        </label>
+        <div className="flex min-w-0 items-center gap-2">
+          <label className="min-w-0">
+            <span className="sr-only">Conversation</span>
+            <select
+              className="field max-w-60 truncate" value={conversation ?? ""} disabled={busy || deleting}
+              onChange={(e) => (e.target.value ? open(e.target.value).catch((x) => setError(messageOf(x))) : startNew())}
+            >
+              <option value="">New conversation</option>
+              {past.map((c) => <option key={c.conversation_id} value={c.conversation_id}>{c.title}</option>)}
+            </select>
+          </label>
+          {conversation && (
+            <button className="btn-plain w-11 shrink-0 px-0 text-soft hover:text-chilli" aria-label="Delete chat" title="Delete chat"
+              aria-expanded={asking} disabled={busy || deleting} onClick={() => setAsking(!asking)}>
+              <Icon name="trash" />
+            </button>
+          )}
+        </div>
         <p className="text-right text-soft">
           {profile?.diet === "nonveg" ? "Any food" : profile?.diet}
           {!!profile?.allergens.length && `, no ${profile.allergens.join(", ").replaceAll("_", " ")}`}
@@ -141,15 +168,25 @@ export default function Genie() {
         </p>
       </div>
 
+      {asking && (
+        <div role="group" aria-label="Delete this chat?" className="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-blush p-3 text-sm">
+          <p className="mr-auto">Delete this chat for good? Your orders and cart stay.</p>
+          <button className="btn-plain text-chilli" disabled={deleting} onClick={remove}>{deleting ? "Deleting…" : "Yes, delete"}</button>
+          <button className="btn-plain" disabled={deleting} onClick={() => setAsking(false)}>Keep it</button>
+        </div>
+      )}
+
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pb-4">
         {!messages.length && (
-          <div className="pt-8">
-            <h1 className="text-2xl font-bold">What would you like to eat?</h1>
+          <div className="pt-4 sm:pt-10">
+            <span className="grid size-14 place-items-center rounded-2xl bg-leaf text-white"><Logo className="size-8" /></span>
+            <h1 className="mt-5 text-3xl font-bold text-balance">What would you like to eat?</h1>
             <p className="mt-1 text-soft">Write in English, Hindi or Hinglish.</p>
-            <ul className="mt-5 space-y-2">
-              {IDEAS.map((idea) => (
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              {IDEAS.map(([idea, icon]) => (
                 <li key={idea}>
-                  <button className="btn-plain w-full justify-start py-2 text-left font-normal" onClick={() => send(idea)}>
+                  <button className="card flex h-full w-full items-center gap-3 p-4 text-left text-sm transition-colors hover:border-leaf hover:bg-mint" onClick={() => send(idea)}>
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-mint text-leaf"><Icon name={icon} /></span>
                     {idea}
                   </button>
                 </li>
@@ -195,7 +232,7 @@ export default function Genie() {
               onChange={(e) => setText(e.target.value)} placeholder="Paneer biryani under 300, no nuts"
             />
           </label>
-          <button className="btn-main min-h-12" disabled={busy || !text.trim()}>Send</button>
+          <button className="btn-main min-h-12" disabled={busy || !text.trim()}>Send <Icon name="arrow" className="size-4" /></button>
         </div>
         <VoiceButton onText={setText} disabled={busy} />
       </form>

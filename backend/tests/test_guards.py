@@ -6,6 +6,7 @@ import pytest
 
 from app.agent import guards, llm
 from app.agent.llm import LLMGateway, LLMUnavailable, Message, Reply, TemporaryFailure, Tool
+from app.agent.prompt import SYSTEM
 from app.config import Settings
 
 
@@ -66,6 +67,19 @@ def test_unsupported_facts_are_found():
         "the claim that an order was placed"
     ]
     assert check("Shall I get your order placed?", results, "") == []
+
+
+def test_copied_instructions_are_found():
+    copied = 'Sure! After you offer several dishes, "order it" or "yes" does not say which.'
+    assert guards.repeats_instructions(copied, SYSTEM)
+    for reply in (
+        "Would you like me to order one Masala Dosa for you?",
+        "Which one would you like, the Masala Dosa (Large) or the Mysore Masala Dosa?",
+        "It has no listed peanut, but I cannot promise it is completely safe.",
+        "I cannot place an order myself. Please use the button below to place it.",
+        "Your diet and allergy rules cannot be relaxed in chat. You can edit your profile.",
+    ):
+        assert not guards.repeats_instructions(reply, SYSTEM), reply
 
 
 def test_basic_filters():

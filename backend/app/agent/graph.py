@@ -18,7 +18,7 @@ from uuid import uuid4
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
-from app.agent.guards import basic_filters, find_unsupported
+from app.agent.guards import basic_filters, find_unsupported, repeats_instructions
 from app.agent.llm import LLMGateway, LLMUnavailable, Message, ToolCall, ToolResult
 from app.agent.prompt import FIX, LIMIT_REACHED, SYSTEM
 from app.agent.tools import ToolBox, as_text
@@ -260,10 +260,12 @@ async def check(state: TurnState, runtime: Runtime[TurnContext]) -> dict[str, An
     if not state["reply"]:
         return {"steps": 1, "reply": _plain_reply(state)}
     problems = find_unsupported(state["reply"], state["results"], runtime.context.known_text)
+    if repeats_instructions(state["reply"], SYSTEM, FIX, LIMIT_REACHED):
+        problems.append("a copy of the instructions")
     if not problems:
         step = _step(runtime, "check", "Checked the reply against tool results")
         return {"trace": [step], "steps": 1, "fixes": 0}
-    note = "Not supported: " + ", ".join(problems)
+    note = "Not allowed: " + ", ".join(problems)
     step = _step(runtime, "check", "Corrected the reply", status="refused", note=note)
     if state["fixes"]:
         return {"trace": [step], "steps": 1, "fixes": 0, "reply": _plain_reply(state)}

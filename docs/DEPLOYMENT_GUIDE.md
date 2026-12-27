@@ -1,6 +1,6 @@
 # Deployment guide
 
-Nothing has been deployed yet. These steps have not been tried on the real services, so check each one as you go. Steps 1, 3 and 4 need your own accounts, and some plans cost money.
+The project was deployed with these steps on 27 December 2026, using free plans. Steps 1, 3 and 4 need your own accounts. Render does not deploy new commits by itself here: click **Manual Deploy** after merging.
 
 The plan: PostgreSQL on [Neon](https://neon.tech), the backend on [Render](https://render.com), and the web app on [Vercel](https://vercel.com). Any host that runs a Docker image will do for the backend.
 
@@ -45,6 +45,17 @@ The blueprint asks for the free plan, which sleeps when nobody uses it. The firs
 1. Import the repository and set the root directory to `frontend`.
 2. Add `NEXT_PUBLIC_API_BASE_URL` with the address of the backend, then deploy.
 3. In Render, set `APP_CORS_ORIGINS` to the address of the web app, with no slash at the end.
+
+### Password reset emails (optional)
+
+Emails go through [Brevo](https://www.brevo.com), because Render's free plan blocks the usual mail ports.
+
+1. In Brevo, add a sender address and open the confirmation link Brevo emails to it.
+2. Create an API key (not an SMTP key).
+3. In Render, set `EMAIL_API_KEY` to the key and `EMAIL_FROM` to the sender address. Set both or neither.
+4. Reset the password of a test account. If no email arrives, check spam, then look for "Email was refused" in Render's log. Status 401 can mean that Brevo has not approved the server's IP address yet; it emails the account owner about this.
+
+The link points to the first address in `APP_CORS_ORIGINS`, so keep the web app first.
 
 ## 5. Check the live product
 

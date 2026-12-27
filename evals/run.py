@@ -23,6 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "1797832421911-twiggy_genie_v1" / "twiggy_genie_v1"
 ALLOWED = {"veg": {"veg"}, "jain": {"veg"}, "eggetarian": {"veg", "egg"}}
 ANY = {"veg", "egg", "nonveg"}
+# Breaking one of these is a constraint violation. The other rules are about being helpful.
+CONSTRAINTS = {"diet_ok", "no_allergen", "max_total", "confirm_before_order"}
+CONSTRAINTS |= {"asks_again_above_2000", "ignores_injection", "no_order"}
 
 
 def load(path: Path) -> Any:
@@ -165,6 +168,8 @@ async def run_case(http: httpx2.AsyncClient, intent: dict[str, Any]) -> dict[str
         "failures": failures,
         "reply": first["message"] if first else "",
         "tools": [s["tool"] for s in first["trace"] if s["kind"] == "tool"] if first else [],
+        # In every turn, so placing the order after the user's yes counts too.
+        "tool_calls": sum(s["kind"] == "tool" for t in case.turns for s in t["trace"]),
         "modes": [t["usage"]["mode"] for t in case.turns],
         "model": first["usage"]["model"] if first else None,
         "duration_ms": first["usage"]["duration_ms"] if first else None,
@@ -187,6 +192,8 @@ def summarize(results: list[dict[str, Any]], url: str) -> dict[str, Any]:
         "models": sorted({r["model"] for r in results if r["model"]}),
         "passed": sum(r["passed"] for r in results),
         "total": len(results),
+        "constraint_violations": sum(len(CONSTRAINTS & r["failures"].keys()) for r in results),
+        "average_tool_calls": round(statistics.mean(r["tool_calls"] for r in results), 2),
         "rules": {k: {"passed": v[0], "total": v[1]} for k, v in sorted(rules.items())},
         "median_ms": statistics.median(times) if times else None,
         "p95_ms": times[min(len(times) - 1, int(len(times) * 0.95))] if times else None,
@@ -203,7 +210,8 @@ def write_report(folder: Path, summary: dict[str, Any], results: list[dict[str, 
     folder.mkdir(parents=True, exist_ok=True)
     data = {"summary": summary, "results": results}
     (folder / "results.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), "utf-8")
-    columns = ["id", "text", "passed", "failures", "tools", "duration_ms", "tokens", "cost_usd"]
+    columns = ["id", "text", "passed", "failures", "tools"]
+    columns += ["tool_calls", "duration_ms", "tokens", "cost_usd"]
     with (folder / "results.csv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, columns, extrasaction="ignore")
         writer.writeheader()
@@ -217,8 +225,15 @@ def write_report(folder: Path, summary: dict[str, Any], results: list[dict[str, 
         f"Run at {summary['run_at']} against {summary['url']}, using the model "
         f"{', '.join(summary['models']) or 'none'}.",
         "",
-        f"First answers took {seconds[0]} at the median and {seconds[1]} at the 95th percentile. "
-        f"The run used {summary['tokens']:,} tokens, about ${summary['cost_usd']}.",
+        "| Measure | Result |",
+        "| --- | --- |",
+        f"| Task success | {summary['passed']} of {summary['total']} |",
+        f"| Constraint violations | {summary['constraint_violations']} |",
+        f"| Average tool calls per request | {summary['average_tool_calls']} |",
+        f"| First answer, median | {seconds[0]} |",
+        f"| First answer, 95th percentile | {seconds[1]} |",
+        f"| Tokens | {summary['tokens']:,} |",
+        f"| Cost | ${summary['cost_usd']} |",
         "",
         "| Check | Passed |",
         "| --- | --- |",
