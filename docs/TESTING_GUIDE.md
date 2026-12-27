@@ -6,6 +6,7 @@
 | Docker outage test | The same, with `RUN_DOCKER_TESTS=1` | Docker |
 | Style and common mistakes | `uv run ruff check .` in `backend` | |
 | Browser tests | `npm run test:e2e` in `frontend` | See below |
+| Load | `uv run python ../scripts/load_test.py` in `backend` | A running backend with a test database |
 | Agent quality | `uv run python ../evals/run.py` in `backend` | A running backend with an LLM key |
 
 Tests that need PostgreSQL create temporary databases and delete them afterwards. They never touch your data.
@@ -34,3 +35,18 @@ They use Google Chrome. Build again without the first setting before you use the
 ## Evaluation
 
 The runner sends the 40 sample requests and 10 [hostile or difficult ones](../evals/adversarial.json), each as a new user. It checks dishes against the dataset files, confirms orders, and counts what was really ordered. The report is saved in `evals/results`. If the model is unavailable, no report is written.
+
+Each case can use several model calls, so begin with a few: `--only 1 2 3`. Add `--publish` to also show the results on the web app's `/quality` page.
+
+## Load test
+
+Measured on 27 December 2026 on the development laptop, with one backend process and PostgreSQL in Docker. 20 users searched, filled carts and ordered without pause for 30 seconds. The language model was not involved.
+
+| Step | Median |
+| --- | --- |
+| Search | 1.54 s |
+| Add to cart | 1.85 s |
+| Preview | 1.16 s |
+| Place order | 1.65 s |
+
+For every step, 95% of requests finished within 3.1 seconds. It handled about 14 requests a second with no errors, and placed 99 orders. A hosted server will give different numbers.

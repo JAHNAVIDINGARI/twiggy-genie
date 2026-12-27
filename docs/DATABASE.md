@@ -2,7 +2,7 @@
 
 PostgreSQL 16 holds all durable data. The application reaches it through SQLAlchemy 2.0 (async) and asyncpg. Alembic manages the table structure.
 
-As of Phase 02 the catalogue tables exist but are empty. Loading the supplied dataset is a later phase.
+The first migration creates the catalogue. Later ones add accounts, orders, conversations, groups and switches. [README.md](../README.md) shows how to load the dataset.
 
 ## Setup
 
@@ -126,6 +126,18 @@ erDiagram
 | `allergens` | Known allergen types |
 | `dish_allergens` | Which dish contains which allergen |
 
+These hold everything else. Their models are in `backend/app/models/`.
+
+| Tables | Purpose |
+| --- | --- |
+| Users, profiles | Accounts, diet, allergies and tastes |
+| Carts, confirmations | The current cart, and hashed one-time confirmations |
+| Orders, their items and history | What was ordered, at the price of that moment |
+| `outbox_events` | The next step of each simulated delivery |
+| Conversations, `messages` | Chat history, with model use and cost |
+| Groups, their members | Who shares a host's cart |
+| Switches | Parts the operator has turned off. No row means on |
+
 ### Meanings that matter
 
 - **`is_open` / `is_available`:** can it be ordered right now? Neither has a default, so the value must be stated.
@@ -167,7 +179,7 @@ The database does not check that `timezone` is a real IANA name. Code that adds 
 
 New cities, restaurants, dishes and allergen types are ordinary rows. They need no code change, migration or deployment. The automated tests add a new city, restaurant, dish and allergen to prove this. Adding a new *diet class* does need a migration, because safety rules depend on those values.
 
-When an update changes something a customer relied on, such as price, availability or allergens, the updating service must increase `catalogue_version` in the same transaction. A future order confirmation will record the versions the customer saw. If they have changed by the time the order is placed, the confirmation is rejected and a new preview is needed. None of this is implemented yet.
+When an update changes something a customer relied on, such as price, availability or allergens, the updating service must increase `catalogue_version` in the same transaction. An order confirmation records the versions the customer saw. If they have changed by the time the order is placed, the confirmation is rejected and a new preview is needed.
 
 ## Indexes
 
@@ -213,12 +225,12 @@ uv run alembic history                 # All versions
 uv run alembic check                   # Do the models match the database?
 uv run alembic upgrade head --sql      # Show the SQL without running it
 uv run alembic upgrade head            # Apply all migrations
-uv run alembic revision --autogenerate --rev-id 0002 -m "describe the change"
+uv run alembic revision --autogenerate --rev-id 0005 -m "describe the change"
 ```
 
 Always read a generated migration before applying it.
 
-`alembic downgrade base` deletes every catalogue table and its data. Use it only on a disposable database.
+`alembic downgrade base` deletes every table and its data. Use it only on a disposable database.
 
 The application never migrates by itself. Several copies starting together could otherwise race, and a bad migration would take them all down. In deployment, run `alembic upgrade head` once, before starting the new version.
 

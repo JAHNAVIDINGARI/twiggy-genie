@@ -284,6 +284,46 @@ Each entry records a choice, the reason and its cost. **Accepted** means the pro
 
 **Cost:** Long replies feel slower.
 
+## 029: Keep off switches in the database
+
+**Status:** Proposed
+
+**Decision:** A part works only if both its setting and its database switch are on. One secret key opens the admin page.
+
+**Reason:** An emergency change must work at once in every running copy.
+
+**Cost:** One small extra query for each protected action. Everyone with the key has the same rights, and changes are not signed by name.
+
+## 030: A group shares its host's cart
+
+**Status:** Proposed
+
+**Decision:** Members add to the host's cart. Every dish must meet the strictest diet and all allergies of the group. Joining or leaving makes existing previews invalid.
+
+**Reason:** The existing safety, preview and order code then also covers groups.
+
+**Cost:** One strict diet limits everybody. Only the host can order.
+
+## 031: Ask for the weather of the city only
+
+**Status:** Proposed
+
+**Decision:** Use Open-Meteo, which needs no key. Send only the city's coordinates, wait 1.5 seconds at most and remember the answer for 15 minutes.
+
+**Reason:** Weather is a small extra. It must not slow a reply or reveal where a user lives.
+
+**Cost:** Less exact in large cities.
+
+## 032: Measure with fixed names only
+
+**Status:** Proposed
+
+**Decision:** Metrics use route patterns, tool names and results as labels. User IDs, dish names and full addresses never appear.
+
+**Reason:** Private data stays out, and the number of time series stays small.
+
+**Cost:** Metrics cannot answer questions about one user. Request IDs in the logs can.
+
 ## Decisions still to make
 
 - LLM provider and model

@@ -12,8 +12,8 @@ This records verified coverage. It is not a prediction of marks. The criteria an
 | Agent quality | 20 | Built. **Quality unknown: no real model used** | `agent/`, `api/chat.py` | `test_agent.py`, `test_guards.py`, with scripted model answers |
 | Guardrails | 15 | Working locally | `services/policy.py`, `services/orders.py`, `agent/guards.py` | `test_commerce.py`, `test_agent.py`, `test_guards.py` |
 | Evals | 10 | Runner built. **No results yet** | `evals/run.py` (project root) | |
-| Engineering | 10 | Partly done | Whole project | 216 backend tests, 12 browser tests in `frontend/tests/` |
-| Live bonus features | +30 | Partly built. **None live** | `frontend/` | `frontend/tests/app.spec.ts` |
+| Engineering | 10 | Working locally. CI has never run | `telemetry.py`, `api/admin.py`, `monitoring/` (project root) | 223 backend tests, 20 browser test runs, `scripts/load_test.py` |
+| Live bonus features | +30 | Built. **None live** | `frontend/`, `services/groups.py`, `services/planner.py`, `services/weather.py` | `frontend/tests/app.spec.ts`, `test_platform.py` |
 
 ## Known gaps
 
@@ -21,8 +21,8 @@ This records verified coverage. It is not a prediction of marks. The criteria an
 - **Auth:** no password reset or email verification.
 - **MCP:** tool parameter names are assumptions.
 - **Guardrails:** the server cannot prove that a person approved an order placed by an external AI client.
-- **Bonuses:** group ordering, weather, meal planner and an evaluation page are not built.
-- **Engineering:** no load tests, no security scan beyond dependencies, and CI has never run on GitHub.
+- **Bonuses:** voice has not been tried with a microphone. Hinglish and suggestions by time or weather need a real model to judge.
+- **Engineering:** no independent security review, and CI has never run on GitHub.
 
 ## Verify by hand
 

@@ -29,8 +29,7 @@ These come from the project standards (`CLAUDE.md.txt`) and the [dataset README]
 | MCP server | Official Python MCP SDK 2, Streamable HTTP | In use |
 | Agent | LangGraph, with a provider-independent LLM gateway | In use |
 | Frontend | Next.js, TypeScript, Tailwind CSS | In use |
-| Observability | Structured logs | In use |
-| Observability | OpenTelemetry, Prometheus | Planned |
+| Observability | Structured logs, Prometheus metrics, OpenTelemetry traces, Grafana | In use locally |
 | Environments | Docker | Backend and database |
 
 ## Repository structure
@@ -52,7 +51,7 @@ TwiggyGenie/
 ├── data/                City details used when loading the dataset
 ├── scripts/             Developer scripts
 ├── evals/               End-to-end evaluation of the agent
-├── monitoring/          Metrics and dashboard configuration (empty)
+├── monitoring/          Prometheus and Grafana for local use
 ├── docs/
 │   ├── DATABASE.md          Database setup, tables and operations
 │   ├── DECISIONS.md         Architecture decisions and reasons
@@ -78,7 +77,8 @@ The provided dataset is still in its original folder. `backend/app/services/inge
 | 02: Database foundation | Complete |
 | 03 to 12: Commerce core and MCP server | Built and tested locally |
 | 13 to 19: Agent, chat and web app | Built. Not tested with a real model |
-| 20 to 27: Controls, monitoring, evaluation, bonuses, deployment | Partly started, see [PROGRESS.md](PROGRESS.md) |
+| 20 to 24: Controls, monitoring, evaluation runner, bonuses | Built. No evaluation results yet |
+| 25 to 27: Deployment, live checks, submission | Prepared, waiting for accounts and keys. See [PROGRESS.md](PROGRESS.md) |
 
 See the [development plan](docs/DEVELOPMENT_PLAN.md) for all phases.
 
@@ -115,7 +115,7 @@ A box is ticked only when the feature is implemented and tested locally. Nothing
 - [x] Prompt injections in restaurant data have no effect (descriptions are never returned by a tool)
 
 **Genie and evaluation**
-- [ ] Web agent using the MCP tools
+- [x] Web agent using the MCP tools (not yet tried with a real model)
 - [ ] At least 25 intents evaluated end to end
 - [ ] Public deployment
 
@@ -218,6 +218,26 @@ npm run dev
 
 Open http://localhost:3001. If the backend does not use port 8000, change the address in `.env.local`.
 
+| Page | What it does |
+| --- | --- |
+| Genie | Order by chat or voice, and see how each reply was made |
+| Search, Cart, Orders | Order without the agent, and follow a delivery |
+| Plan | One meal a day, within a budget |
+| Group | Several people fill one cart that suits everyone |
+| Connect | MCP address, token and a playground for the tools |
+| `/quality` | Evaluation results, once published |
+| `/admin` | Off switches, usage and cost. Needs `ADMIN_KEY` |
+
+### Watch how it runs
+
+If your `.env` was made before `ADMIN_KEY` existed, add one with at least 24 random characters and restart the backend. Then:
+
+```powershell
+docker compose --env-file .env -f monitoring/compose.yml up -d
+```
+
+Open Grafana at http://localhost:3002 with the user `admin` and your `ADMIN_KEY` as the password.
+
 ### Connect an AI assistant over MCP
 
 Get a token for a new test user, then point any MCP client that supports Streamable HTTP at `/mcp`:
@@ -286,7 +306,7 @@ Remove-Item Env:RUN_DOCKER_TESTS
 
 ## Test logins
 
-> **Placeholder.** No accounts exist. Never commit real passwords or tokens here. Evaluators will get tokens from `POST /api/eval/token` once it exists.
+No shared account is needed. "Try it without an account" in the web app creates a private guest, and `POST /api/eval/token` creates a user for MCP. Never commit real passwords or tokens here.
 
 ## Evaluation results
 
@@ -303,4 +323,4 @@ Remove-Item Env:RUN_DOCKER_TESTS
 - [Testing](docs/TESTING_GUIDE.md)
 - [Deployment](docs/DEPLOYMENT_GUIDE.md)
 - [Known limitations](docs/KNOWN_LIMITATIONS.md)
-- [Walkthrough](docs/WALKTHROUGH_GUIDE.md)
+- [Walkthrough](docs/WALKTHROUGH_GUIDE.md) and [submission texts](docs/SUBMISSION.md)

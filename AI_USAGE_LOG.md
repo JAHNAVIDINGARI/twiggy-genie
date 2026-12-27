@@ -83,3 +83,15 @@ Known limitations:
 | Tests performed | AI-run: 216 backend tests and 12 browser tests passed. No known vulnerabilities in Python or npm dependencies |
 | Problems found and fixed | The chat page crashed in new Chrome versions. The profile form could discard a chosen diet while the city list was loading. One test depended on the speed of the computer |
 | Known limitations | No real language model has been used. The evaluation was tried only with a scripted stand-in, so there are no quality results |
+
+## 2026-12-27: Controls, monitoring and bonus features
+
+| Field | Details |
+| --- | --- |
+| Development phase | Phases 20 to 24, and drafts for 27 |
+| AI tool used | Claude Code (Claude Opus 5.6) |
+| Purpose of assistance | Wrote off switches, admin page, metrics, tracing, group ordering, meal planner, weather, evaluation page, load test, monitoring setup and submission drafts |
+| Changes reviewed by the developer | Pending: developer to record |
+| Tests performed | AI-run: 223 backend tests, and 10 browser tests at two screen sizes, all passed. Load test with 20 users for 30 seconds, no errors. Prometheus, Grafana, trace export and a live weather request checked by hand. No known vulnerabilities in dependencies |
+| Problems found and fixed | A delivery test waited forever after the switch check was added, because it used an incomplete database object |
+| Known limitations | No real language model has been used, nothing is deployed, and CI has not run |

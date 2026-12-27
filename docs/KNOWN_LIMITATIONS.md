@@ -20,11 +20,15 @@
 - Delivery time uses straight-line distance at 25 km/h and ignores traffic. Users without coordinates are placed at the city centre.
 - A cart holds dishes from one restaurant.
 - There is no password reset or email verification.
+- In a group, only the host can order and pay. Bills are not split.
+- Joining a group shows everyone the combined diet and allergies. Names are not attached to them, but in a group of two they are easy to guess.
+- The meal planner gives each day an equal share of the budget and does not consider nutrition.
 
 ## Technical
 
 - The login token is kept in the browser's local storage, so a script injected into the page could read it.
 - The circuit breaker is counted separately in each running copy of the backend.
 - Behind Render's proxy, limits per network address trust a header that callers can influence. Limits per user do not.
-- Off switches need a restart.
-- There are no metrics, dashboards or load tests yet.
+- Metrics are counted separately in each running copy of the backend. Prometheus must read every copy.
+- Search reads every dish in the city for each request, to apply the same safety code everywhere. On a laptop with one process, 20 busy users waited about 1.5 seconds for a search. Larger catalogues would need filtering in SQL first.
+- Traces cover requests and the agent's work, but not single database queries.

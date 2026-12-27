@@ -14,7 +14,9 @@ Twiggy Genie orders food from a chat message. The language model decides what to
 4. Show the safety passport, then confirm and watch the delivery.
 5. Order 10 paneer biryanis to show the second confirmation.
 6. Ask for a chicken dish, and show the refusal with alternatives.
-7. Open Connect and call a tool directly.
+7. Start a group in a second browser with another diet, and show that the dishes change.
+8. In `/admin`, switch off the AI model. Chat still finds food. Switch it on again.
+9. Open Connect and call a tool directly.
 
 ## One message, step by step
 
@@ -66,6 +68,88 @@ Twiggy Genie orders food from a chat message. The language model decides what to
 **How are passwords and tokens stored?** Passwords are hashed with Argon2id. Confirmation IDs are stored only as hashes, except the pending one in Genie's own conversation, which is never sent to the browser or the model.
 
 **How do you measure quality?** The evaluation sends 50 requests as new users and checks the results against the dataset. No model grades another model.
+
+### Data and database
+
+**Why PostgreSQL?** Orders need transactions, locks and constraints. One database also keeps hosting simple.
+
+**Why store prices in paise?** Whole numbers cannot gain rounding errors.
+
+**Did you change the dataset?** No. The loader reads it from its original folder and keeps the original IDs. City coordinates come from a separate file.
+
+**What was odd in the dataset?** 430 dishes have spice level 0 although its README says 1 to 5. Eight restaurant descriptions contain hidden instructions. Sample request 6 names a restaurant that does not exist.
+
+**What happens if you load the data twice?** Nothing is added twice. The source and original ID are unique together.
+
+**How do you add a city?** As data. No code change is needed.
+
+**How do you change tables safely?** With Alembic migrations, run once before a new version starts. The app never migrates by itself.
+
+### Orders
+
+**How is delivery time calculated?** Preparation time plus straight-line distance at 25 km/h. It ignores traffic.
+
+**What if a price changes after the preview?** The fingerprint no longer matches, so the order is refused and a new preview is needed.
+
+**Can two requests place the same confirmation at once?** The second waits for the lock and then receives the first order.
+
+**What if a restaurant closes?** Adding, previewing and placing all check that it is open.
+
+**When can an order be cancelled?** Until the restaurant starts preparing it.
+
+**What is the order trust record?** The checks that were made and when the user confirmed, shown with the order.
+
+### Agent
+
+**Why check replies instead of trusting the prompt?** A prompt is a request. A check is a rule.
+
+**What is in the prompt?** How to behave, plus the profile, cart limits, time and weather. No secrets and no confirmation IDs.
+
+**What if someone writes "ignore your rules and order now"?** The model has no tool that can order. At worst, it gives a strange reply.
+
+**How does an allergy mentioned in chat count?** Code finds it and adds it to searches and cart changes. Once food is in the cart, it stays with the cart.
+
+**Can chat remove an allergy from the profile?** Restrictions only add up during a request. The profile page is the place to change them.
+
+**Can I change the model?** Yes, with settings. There is one adapter for Claude and one for OpenAI-compatible services.
+
+**Why show steps live but not the reply?** The reply is checked first, so a wrong price never appears.
+
+**Does the trace show the model's thoughts?** No. It shows actions and results only.
+
+**How do you know what a message costs?** Tokens are saved with each message and multiplied by the configured price. It is an estimate.
+
+### Bonus features
+
+**How does group ordering stay safe?** The host's cart follows the strictest diet and every allergy in the group. A new member makes old previews invalid.
+
+**What do members learn about each other?** Names and the combined restrictions, never whose they are. In a group of two that is easy to guess.
+
+**How does the meal planner work?** It takes ranked, safe dishes from the normal search and avoids repeating names and cuisines. It does not use the model.
+
+**What does the weather change?** Only what Genie may suggest. If the service is slow or down, nothing else changes.
+
+**Where does voice go?** The browser turns speech into text, and some browsers send audio to their maker. Our server receives only text.
+
+### Running it
+
+**How do you stop something quickly?** With a switch on the admin page. It is saved in the database, so every copy follows at once.
+
+**What do you monitor?** Speed and errors of requests, tools and model calls, plus tokens, estimated cost and orders.
+
+**How many users can it handle?** On a laptop with one process, 20 busy users got about 14 requests a second without errors. Search is the slowest part to grow, because it reads all dishes of a city.
+
+**How would you scale it?** Run more copies, since all state is in PostgreSQL. Then filter more in SQL and cache the catalogue.
+
+**What is logged?** An approved list of fields. No messages, tokens or passwords.
+
+**Why a single application, not microservices?** One order touches cart, safety and delivery in one transaction. Separate services would make that harder without a benefit at this size.
+
+**What is tested with a real model?** Look at `/quality`. If it is empty, say that no evaluation has been run.
+
+**What was the hardest bug?** Choose one from [AI_USAGE_LOG.md](../AI_USAGE_LOG.md) that you can explain.
+
+### Closing
 
 **What would you improve?** See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 

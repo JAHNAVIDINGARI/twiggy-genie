@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status: built and working locally.** Metrics, tracing and hosting are still plans.
+> **Status: built and working locally.** Not hosted yet.
 
 ## Implemented so far
 
@@ -14,6 +14,9 @@
 - **LLM gateway:** one interface to Claude or any OpenAI-compatible service, with a time limit, retries and a circuit breaker, in `backend/app/agent/llm.py`.
 - **Genie agent:** a LangGraph graph in `backend/app/agent/graph.py`. Conversations are saved in PostgreSQL.
 - **Web app:** `frontend/`.
+- **Group orders and meal plans:** `services/groups.py` and `services/planner.py`. Both use the normal search and safety rules.
+- **Off switches:** `services/switches.py`, saved in the database and changed on the `/admin` page.
+- **Metrics and traces:** `backend/app/telemetry.py`.
 
 ### How a chat message is handled
 
@@ -115,9 +118,12 @@ flowchart TB
 
 Both the Commerce API and the MCP server call the same domain services. A safety rule is therefore written once and applies whichever way a request arrives.
 
-## Future observability
+## Observability
 
-Database start, failure and shutdown are logged as named events. OpenTelemetry can later instrument the engine in `backend/app/database.py`, and Prometheus can read the pool's state from the same place. Neither is installed.
+- **Logs:** one structured line per request, with a request ID that is also returned to the client.
+- **Metrics:** `/metrics` covers requests, tool calls, model calls, tokens, estimated cost, chat messages and orders. It needs the admin key. `monitoring/` has a Prometheus and Grafana setup.
+- **Traces:** sent over OpenTelemetry when `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
+- **For users:** "How Genie did this" shows the tools behind every reply.
 
 ## Component boundaries
 

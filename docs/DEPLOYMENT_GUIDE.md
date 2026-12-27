@@ -56,7 +56,13 @@ The free plan sleeps when nobody uses it. The first request is then slow and sim
 
 ## Turning things off in a hurry
 
-Change one of these in Render and let it restart: `AGENT_ENABLED`, `MCP_WRITES_ENABLED`, `ORDER_PLACEMENT_ENABLED`, `EVAL_TOKEN_ENABLED`.
+Open `/admin` in the web app and enter the `ADMIN_KEY`, which Render creates and shows under Environment. A switch works at once in every running copy, with no restart. The same page shows messages, tokens, estimated cost and orders for the last 24 hours.
+
+If the page does not open, set `AGENT_ENABLED`, `MCP_WRITES_ENABLED`, `ORDER_PLACEMENT_ENABLED` or `EVAL_TOKEN_ENABLED` to `false` in Render and let it restart. A setting that is off cannot be switched on from the page.
+
+## Monitoring
+
+`/metrics` gives Prometheus numbers and needs the `ADMIN_KEY` as a bearer token. [monitoring/compose.yml](../monitoring/compose.yml) starts Prometheus and Grafana for a backend on your own computer. Set `OTEL_EXPORTER_OTLP_ENDPOINT` to send traces to an OpenTelemetry collector.
 
 ## Going back
 
