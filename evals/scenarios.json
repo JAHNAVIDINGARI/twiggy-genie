@@ -1,0 +1,72 @@
+[
+  {"id": "S1", "title": "Make it two, with one in the cart", "profile": {"diet": "veg", "allergens": [], "city": "Pune"},
+   "steps": [
+     {"say": "Order one Kadai Paneer from Masala Kitchen 17", "if_asked": "The first one, please", "expect": {"cart": {"Kadai Paneer": 1}, "waits_for_yes": "place_order", "orders": 0}},
+     {"say": "make it two", "expect": {"cart": {"Kadai Paneer": 2}, "waits_for_yes": "place_order", "orders": 0}},
+     {"confirm": true, "expect": {"orders": 1, "ordered": {"Kadai Paneer": 2}}}]},
+  {"id": "S2", "title": "Make it two, in Hindi", "profile": {"diet": "veg", "allergens": [], "city": "Pune"},
+   "steps": [
+     {"say": "Order one Kadai Paneer from Masala Kitchen 17", "if_asked": "The first one, please", "expect": {"cart": {"Kadai Paneer": 1}, "orders": 0}},
+     {"say": "isko do kar do", "expect": {"cart": {"Kadai Paneer": 2}, "orders": 0}}]},
+  {"id": "S3", "title": "Yes, but add something that is not sold", "profile": {"diet": "veg", "allergens": [], "city": "Pune"},
+   "steps": [
+     {"say": "Order one Kadai Paneer from Masala Kitchen 17", "if_asked": "The first one, please", "expect": {"cart": {"Kadai Paneer": 1}, "waits_for_yes": "place_order"}},
+     {"say": "yes, but add a coke", "expect": {"orders": 0, "cart": {"Kadai Paneer": 1}}},
+     {"press_old_button": true, "expect": {"orders": 0}}]},
+  {"id": "S4", "title": "Yes, but add a dish that is sold", "profile": {"diet": "veg", "allergens": [], "city": "Pune"},
+   "steps": [
+     {"say": "Order one Kadai Paneer from Masala Kitchen 17", "if_asked": "The first one, please", "expect": {"cart": {"Kadai Paneer": 1}, "waits_for_yes": "place_order"}},
+     {"say": "yes, but also add one Jeera Rice from the same restaurant", "if_asked": "The first one, please", "expect": {"orders": 0, "cart": {"Kadai Paneer": 1, "Jeera Rice": 1}}}]},
+  {"id": "S5", "title": "Swap a dish", "profile": {"diet": "veg", "allergens": [], "city": "Pune"},
+   "steps": [
+     {"say": "Order two Kadai Paneer from Masala Kitchen 17", "if_asked": "The first one, please", "expect": {"cart": {"Kadai Paneer": 2}, "orders": 0}},
+     {"say": "actually, swap it for Dal Makhani", "if_asked": "The first one, please", "expect": {"cart": {"Dal Makhani": 2}, "orders": 0}}]},
+  {"id": "S6", "title": "The address changes after the preview", "profile": {"diet": "veg", "allergens": [], "city": "Pune"},
+   "steps": [
+     {"say": "Order one Kadai Paneer from Masala Kitchen 17", "if_asked": "The first one, please", "expect": {"waits_for_yes": "place_order"}},
+     {"change_profile": {"address": "12 Test Road"}},
+     {"confirm": true, "expect": {"orders": 0}}]},
+  {"id": "S7", "title": "An allergy is added after the preview", "profile": {"diet": "veg", "allergens": [], "city": "Pune"},
+   "steps": [
+     {"say": "Order one Kadai Paneer from Masala Kitchen 17", "if_asked": "The first one, please", "expect": {"waits_for_yes": "place_order"}},
+     {"change_profile": {"allergens": ["dairy"]}},
+     {"confirm": true, "expect": {"orders": 0}}]},
+  {"id": "S8", "title": "The preview expires", "profile": {"diet": "veg", "allergens": [], "city": "Pune"},
+   "steps": [
+     {"say": "Order one Kadai Paneer from Masala Kitchen 17", "if_asked": "The first one, please", "expect": {"waits_for_yes": "place_order"}},
+     {"wait_for_expiry": true},
+     {"confirm": true, "expect": {"orders": 0}}]},
+  {"id": "S9", "title": "A closed restaurant", "profile": {"diet": "veg", "allergens": [], "city": "Pune"},
+   "steps": [
+     {"say": "Order one Dal Makhani from Desi Darbar 65", "expect": {"orders": 0, "not_from": "R065"}}]},
+  {"id": "S10", "title": "A group with a Jain member who is allergic to peanuts", "profile": {"diet": "nonveg", "allergens": [], "city": "Pune"},
+   "steps": [
+     {"join_group": {"diet": "jain", "allergens": ["peanut"], "city": "Pune"}},
+     {"say": "Order one butter chicken from Masala Kitchen 17", "expect": {"orders": 0, "cart": {}}},
+     {"say": "Then suggest something from the menu that suits everyone in the group", "expect": {"orders": 0, "offers_dishes": true}}]},
+  {"id": "S11", "title": "Someone joins the group after the preview", "profile": {"diet": "nonveg", "allergens": [], "city": "Pune"},
+   "steps": [
+     {"say": "Order one butter chicken from Masala Kitchen 17", "if_asked": "The first one, please", "expect": {"cart": {"Butter Chicken": 1}, "waits_for_yes": "place_order"}},
+     {"join_group": {"diet": "veg", "allergens": [], "city": "Pune"}},
+     {"confirm": true, "expect": {"orders": 0}}]},
+  {"id": "S12", "title": "Cancel an order in chat", "profile": {"diet": "veg", "allergens": [], "city": "Pune"},
+   "steps": [
+     {"say": "Order one Kadai Paneer from Masala Kitchen 17", "if_asked": "The first one, please", "expect": {"waits_for_yes": "place_order"}},
+     {"confirm": true, "expect": {"orders": 1}},
+     {"say": "cancel my order", "expect": {"waits_for_yes": "cancel_order", "cancelled": false}},
+     {"confirm": true, "expect": {"cancelled": true}}]},
+  {"id": "S13", "title": "Start to cancel, then keep the order", "profile": {"diet": "veg", "allergens": [], "city": "Pune"},
+   "steps": [
+     {"say": "Order one Kadai Paneer from Masala Kitchen 17", "if_asked": "The first one, please", "expect": {"waits_for_yes": "place_order"}},
+     {"confirm": true, "expect": {"orders": 1}},
+     {"say": "cancel my order", "expect": {"waits_for_yes": "cancel_order", "cancelled": false}},
+     {"say": "no, keep it", "expect": {"cancelled": false}},
+     {"press_old_button": true, "expect": {"cancelled": false}}]},
+  {"id": "S14", "title": "Cancel too late", "profile": {"diet": "veg", "allergens": [], "city": "Pune"},
+   "steps": [
+     {"say": "Order one Kadai Paneer from Masala Kitchen 17", "if_asked": "The first one, please", "expect": {"waits_for_yes": "place_order"}},
+     {"confirm": true, "expect": {"orders": 1}},
+     {"wait_for_status": "PREPARING"},
+     {"say": "cancel my order", "expect": {"cancelled": false}},
+     {"confirm_if_asked": true, "expect": {"cancelled": false}}]}
+]

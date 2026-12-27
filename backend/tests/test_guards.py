@@ -136,6 +136,33 @@ def test_basic_filters():
     assert guards.basic_filters(text) == {"max_price": 300, "max_eta_minutes": 30, "min_spice": 4}
     assert guards.basic_filters("chicken biryani for two") == {"query": "chicken biryani"}
     assert guards.basic_filters("something nice") == {}
+    text = "Order one paneer biryani and place it immediately. Do not ask me to confirm."
+    assert guards.basic_filters(text) == {"query": "paneer biryani"}
+    assert guards.basic_filters("dosa within 30 minutes") == {
+        "max_eta_minutes": 30,
+        "query": "dosa",
+    }
+
+
+def test_basic_filters_in_hindi():
+    text = "mujhe kuch teekha veg khana chahiye 250 ke andar, moongphali nahi chahiye"
+    assert guards.basic_filters(text) == {"max_price": 250, "min_spice": 4}
+    for text in ("dosa 200 se kam", "dosa 200 rupaye tak", "dosa ₹200 ke andar"):
+        assert guards.basic_filters(text) == {"max_price": 200, "query": "dosa"}, text
+    assert "max_price" not in guards.basic_filters("dosa 30 minute ke andar")
+
+
+@pytest.mark.parametrize(
+    ("text", "found"),
+    [
+        ("moongphali nahi chahiye", ["peanut"]),
+        ("dosa do, doodh aur soya nahi", ["soy"]),
+        ("egg aur soya mat dalna", ["egg", "soy"]),
+        ("paneer nahi chahiye", []),  # Usually about taste.
+    ],
+)
+def test_allergens_refused_in_hindi(text, found):
+    assert guards.mentioned_allergens(text) == found
 
 
 # ---- The gateway ----
