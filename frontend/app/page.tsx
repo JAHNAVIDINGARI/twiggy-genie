@@ -16,6 +16,15 @@ const IDEAS = [
 ];
 type Conversation = { conversation_id: string; title: string; messages: ChatMessage[]; pending: Pending | null };
 
+/** Models often mark words as **bold**. Everything else stays plain text. */
+function Reply({ text }: { text: string }) {
+  return (
+    <p className="whitespace-pre-wrap">
+      {text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}
+    </p>
+  );
+}
+
 export default function Genie() {
   const { profile, refreshCart } = useSession();
   const [conversation, setConversation] = useState<string | null>(null);
@@ -27,7 +36,9 @@ export default function Genie() {
   const [steps, setSteps] = useState<Step[]>([]);
   const [error, setError] = useState("");
   const end = useRef<HTMLDivElement>(null);
+  const question = useRef<HTMLParagraphElement>(null);
   const busy = progress !== null;
+  const lastQuestion = messages.findLastIndex((m) => m.role === "user");
 
   useEffect(() => {
     api<typeof past>("GET", "/api/conversations").then(setPast).catch(() => undefined);
@@ -36,8 +47,10 @@ export default function Genie() {
   }, []);
   useEffect(() => {
     // Braces matter: newer browsers return a promise here, which React would treat as a cleanup.
-    end.current?.scrollIntoView({ block: "end" });
-  }, [messages, steps, progress]);
+    // A finished reply is read from its start. A question to confirm sits at the end.
+    if (busy || pending || error) end.current?.scrollIntoView({ block: "end" });
+    else question.current?.scrollIntoView({ block: "start" });
+  }, [messages, steps, busy, progress, pending, error]);
 
   async function open(id: string) {
     const data = await api<Conversation>("GET", `/api/conversations/${id}`);
@@ -122,7 +135,7 @@ export default function Genie() {
           </select>
         </label>
         <p className="text-right text-soft">
-          {profile?.diet ?? "Any food"}
+          {profile?.diet === "nonveg" ? "Any food" : profile?.diet}
           {!!profile?.allergens.length && `, no ${profile.allergens.join(", ").replaceAll("_", " ")}`}
           {profile?.city && ` · ${profile.city}`}
         </p>
@@ -146,12 +159,12 @@ export default function Genie() {
         )}
         {messages.map((m, i) =>
           m.role === "user" ? (
-            <p key={i} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-leaf px-4 py-2 whitespace-pre-wrap text-white">
+            <p key={i} ref={i === lastQuestion ? question : undefined} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-leaf px-4 py-2 whitespace-pre-wrap text-white">
               {m.content}
             </p>
           ) : (
             <div key={i} className="space-y-3">
-              <p className="whitespace-pre-wrap">{m.content}</p>
+              <Reply text={m.content} />
               {m.cards && <ReplyCards cards={m.cards} />}
               {m.trace && <Trace steps={m.trace} usage={m.usage} />}
             </div>
