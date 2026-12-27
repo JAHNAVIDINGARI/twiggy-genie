@@ -1,5 +1,5 @@
 """What each MCP tool returns. Clients read these as output schemas, and results are checked
-against them. A refusal is marked as an error and holds {"error": {"code", "message"}} instead."""
+against them. A refusal is marked as an error, with {"error": {"code", "message"}} as text only."""
 
 from typing import Literal
 

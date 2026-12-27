@@ -41,7 +41,13 @@ export default function Connect() {
         }),
       });
       const data = await response.json();
-      setOutput(JSON.stringify(data.result?.structuredContent ?? data.error ?? data, null, 2));
+      // Refusals come as text only.
+      const text = data.result?.content?.[0]?.text;
+      let shown = data.result?.structuredContent ?? data.error ?? data;
+      if (data.result?.isError && text) {
+        try { shown = JSON.parse(text); } catch { shown = text; }
+      }
+      setOutput(typeof shown === "string" ? shown : JSON.stringify(shown, null, 2));
     } catch (e) {
       setError(e instanceof SyntaxError ? "The input is not valid JSON." : messageOf(e));
     }

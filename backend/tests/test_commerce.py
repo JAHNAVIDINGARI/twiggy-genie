@@ -46,9 +46,14 @@ class Eater:
                     return await client.call_tool(tool, arguments)
 
         result = asyncio.run(run())
-        data = result.structured_content or {}
         if result.is_error:
-            return data.get("error") or {"code": "PROTOCOL", "message": str(result.content)}
+            # Strict clients would check it against the output schema and hide the reason.
+            assert result.structured_content is None
+            try:
+                return json.loads(result.content[0].text)["error"]
+            except ValueError:
+                return {"code": "PROTOCOL", "message": str(result.content)}
+        data = result.structured_content
         assert json.loads(result.content[0].text) == data
         return data
 
