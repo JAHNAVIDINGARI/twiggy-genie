@@ -110,6 +110,19 @@ def test_vague_messages_are_recognised(text, vague):
     assert guards.is_vague(text) == vague
 
 
+def test_an_invented_closure_is_found():
+    check = guards.find_unsupported
+    claim, problem = (
+        "Sorry, Dosa Point 35 is currently closed.",
+        "the claim that a restaurant is closed",
+    )
+    # Another restaurant in the city being closed proves nothing about this one.
+    assert check(claim, [{"excluded_counts": {"RESTAURANT_CLOSED": 25}}], "") == [problem]
+    assert check(claim, [{"message": "The restaurant is closed."}], "") == []
+    assert check(claim, [{"restaurant": {"is_open": False}}], "") == []
+    assert check("It is open until 23:00.", [], "") == []
+
+
 def test_a_wrong_total_is_found_when_there_is_a_preview():
     line = {"unit_price": 272, "quantity": 3, "line_total": 816}
     preview = {"items": [line], "total": 816, "requires_second_confirmation": False}

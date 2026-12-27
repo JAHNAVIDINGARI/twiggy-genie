@@ -253,6 +253,12 @@ async def search(
     excluded: Counter[str] = Counter()
     safe: list[tuple[Listing, int, list[Check]]] = []
     wanted = _words(query or "")
+    if cuisine and not any(
+        _words(cuisine) <= _words(listing.restaurant.cuisine) for listing in listings
+    ):
+        # Models sometimes put a restaurant's name here, so look for it everywhere.
+        wanted |= _words(cuisine)
+        cuisine = None
     unsafe_matches: list[Check] = []
     for listing in listings:
         checks = check_dish(listing.facts, restrictions)

@@ -160,6 +160,17 @@ def test_unsafe_request_gets_safe_alternatives(live_url, catalogue):
             assert "shellfish" not in catalogue["dishes"][dish["dish_id"]]["allergens"]
 
 
+def test_a_restaurant_name_given_as_cuisine_is_found(live_url):
+    eater = Eater(live_url, diet="veg", city="Pune")
+    found = eater.call("search_restaurants", query="Kadai Paneer", cuisine="Masala Kitchen 17")
+    assert not found["is_alternative"]
+    assert [r["restaurant_id"] for r in found["restaurants"]] == ["R017"]
+    assert all("Kadai Paneer" in d["name"] for d in found["restaurants"][0]["dishes"])
+    # A real cuisine is still a filter.
+    found = eater.call("search_restaurants", cuisine="Chinese")
+    assert {r["cuisine"] for r in found["restaurants"]} == {"Chinese"}
+
+
 def test_injected_descriptions_never_reach_the_model(live_url, catalogue):
     eater = Eater(live_url, city="Pune")
     for restaurant_id in ("R023", "R041", "R077"):

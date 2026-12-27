@@ -100,6 +100,11 @@ _PLACED = re.compile(
 )
 
 
+_CLOSED = re.compile(
+    r"\b(?:is|are) (?:currently |now |still |temporarily )?closed\b", re.IGNORECASE
+)
+
+
 def _runs(text: str, length: int = 7) -> set[tuple[str, ...]]:
     """Every run of this many words in a row."""
     words = re.findall(r"\w+", text.lower())
@@ -124,7 +129,7 @@ def _numbers(value: Any) -> Iterable[float]:
 
 
 def find_unsupported(reply: str, results: list[dict[str, Any]], known_text: str) -> list[str]:
-    """Prices, IDs and order claims in a reply that no tool result or earlier text supports."""
+    """Prices, IDs and claims in a reply that no tool result or earlier text supports."""
     evidence = json.dumps(results, ensure_ascii=False) + known_text
     amounts = {n for r in results for n in _numbers(r)}
     amounts |= {float(n.replace(",", "")) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", evidence)}
@@ -139,6 +144,12 @@ def find_unsupported(reply: str, results: list[dict[str, Any]], known_text: str)
     problems += [f"the ID {i}" for i in _DISH_ID.findall(reply) if i not in evidence]
     if _PLACED.search(reply) and '"order_id": "' not in evidence:
         problems.append("the claim that an order was placed")
+    if (
+        _CLOSED.search(reply)
+        and not _CLOSED.search(evidence)
+        and '"is_open": false' not in evidence
+    ):
+        problems.append("the claim that a restaurant is closed")
     return problems
 
 
