@@ -38,7 +38,7 @@ The last command must report 120 restaurants and 3,000 dishes added.
 2. Enter `DATABASE_URL` and the `LLM_` values from [.env.example](../.env.example). For `APP_CORS_ORIGINS`, enter `https://example.com` for now.
 3. Open `https://YOUR-API/health/ready`. It must say `ready`.
 
-The free plan sleeps when nobody uses it. The first request is then slow and simulated deliveries pause, so the blueprint asks for a paid plan.
+The blueprint asks for the free plan, which sleeps when nobody uses it. The first request is then slow and simulated deliveries pause. To avoid this, change `plan` in `render.yaml` to `starter`, which costs money.
 
 ## 4. Web app on Vercel
 
