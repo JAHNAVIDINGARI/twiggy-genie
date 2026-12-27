@@ -164,7 +164,7 @@ export function Login() {
         </button>
       </p>
       <div className="mt-5 border-t border-line pt-5">
-        <button className="btn-plain w-full" disabled={busy} onClick={() => enter("/api/eval/token", { city: "Bengaluru" })}>
+        <button className="btn-plain w-full" disabled={busy} onClick={() => enter("/api/eval/token", { city: "Bengaluru", budget: 500 })}>
           Try it without an account
         </button>
       </div>

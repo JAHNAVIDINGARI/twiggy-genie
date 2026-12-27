@@ -24,6 +24,7 @@ from app.services.policy import normalize_allergens, normalize_diet
 ISSUER = "twiggy-genie"
 # A different issuer, so a reset link is never accepted as a login, nor a login as a reset link.
 RESET_ISSUER = "twiggy-genie-reset"
+DEFAULT_BUDGET_MINOR = 50_000  # ₹500 per order, until the user changes it.
 hasher = PasswordHasher()  # Argon2id.
 # Checked when an email is unknown, so the response takes as long as for a real account.
 DUMMY_HASH = hasher.hash("no such user")
@@ -78,7 +79,9 @@ async def _create_user(
         await session.flush()
     except IntegrityError:
         raise DomainError("EMAIL_IN_USE", "This email is already registered.", 409) from None
-    session.add_all([Profile(user_id=user.id), Cart(user_id=user.id)])
+    # Evaluation users get exactly the profile that was asked for.
+    budget = None if is_evaluation else DEFAULT_BUDGET_MINOR
+    session.add_all([Profile(user_id=user.id, budget_minor=budget), Cart(user_id=user.id)])
     await session.flush()
     return user
 
@@ -153,6 +156,19 @@ async def reset_password(
     if user is None or claims.get("ver") != user.token_version:
         raise invalid
     user.password_hash = password_hash
+    user.token_version += 1
+    return user
+
+
+async def change_password(session: AsyncSession, user_id: UUID, current: str, new: str) -> User:
+    """Set a new password and log out everywhere else."""
+    user = await session.get_one(User, user_id, with_for_update=True)
+    if user.password_hash is None:
+        raise DomainError("NO_PASSWORD", "Guests do not have a password.", 409)
+    if not await asyncio.to_thread(_password_matches, user.password_hash, current):
+        # Not 401: the user is still logged in.
+        raise DomainError("WRONG_PASSWORD", "The current password is not right.", 400)
+    user.password_hash = await asyncio.to_thread(hasher.hash, new)
     user.token_version += 1
     return user
 

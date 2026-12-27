@@ -6,12 +6,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Welcome } from "@/components/login";
 import { PasswordField } from "@/components/password";
 import { useSession } from "@/components/session";
+import { useToast } from "@/components/toast";
 import { api, messageOf } from "@/lib/api";
 
 /** Opened from the link in a password reset email. */
 export default function Reset() {
   const { signIn, signOut } = useSession();
   const router = useRouter();
+  const toast = useToast();
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -29,6 +31,7 @@ export default function Reset() {
       signOut(); // Someone else may have been logged in here.
       await signIn(data.token);
       router.replace("/");
+      toast("Password changed. You are logged in.");
     } catch (e) {
       setError(messageOf(e));
       setBusy(false);

@@ -114,7 +114,7 @@ Known limitations:
 | --- | --- |
 | Development phase | Phases 04, 12, 17 to 19, 22 and 25 |
 | AI tool used | Claude Code (Claude Opus 5.6). Genie itself used Gemini 3.5 Flash-Lite |
-| Purpose of assistance | Added password reset by email, buttons to show passwords, a new design, deleting chats, search filters and MCP output schemas. Stopped Genie from repeating its instructions. Added constraint violations and tool calls to the evaluation report. Updated the documentation |
+| Purpose of assistance | Added password reset by email, changing the password, a default budget, pop-up messages, buttons to show passwords, a new design, deleting chats, search filters and MCP output schemas. Stopped Genie from repeating its instructions. Added constraint violations and tool calls to the evaluation report. Updated the documentation |
 | Changes reviewed by the developer | Pending: developer to record |
 | Tests performed | AI-run: 233 backend tests passed and the Docker test was skipped. One failed because it requires PostgreSQL 16 and this computer used version 14. The browser tests passed at desktop and phone sizes. One reset email was delivered. The tools were listed and called with MCP Inspector |
 | Problems found and fixed | The tools had no output schemas. Genie once answered with text from its own instructions |

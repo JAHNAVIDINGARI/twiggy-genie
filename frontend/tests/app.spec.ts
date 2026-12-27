@@ -60,6 +60,7 @@ test("search, cart and order without the agent", async ({ page }) => {
   await page.getByLabel("Max price").fill("300");
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("button", { name: /^Add / }).first().click();
+  await expect(page.getByText(/ added to your cart\.$/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Cart (1)" })).toBeVisible();
   await page.getByRole("link", { name: "Cart (1)" }).click();
   await page.getByRole("button", { name: /^One more/ }).click();
@@ -98,6 +99,8 @@ test("register, set a profile, and see it enforced", async ({ page }) => {
   await page.getByLabel("City").selectOption("Mumbai");
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByText("Saved.")).toBeVisible();
+  await page.getByRole("button", { name: "Close message" }).click();
+  await expect(page.getByText("Saved.")).toHaveCount(0);
   await page.reload();
   await expect(page.getByLabel("Diet")).toHaveValue("veg");
   await expect(page.getByLabel("Peanut")).toBeChecked();
@@ -143,6 +146,35 @@ test("a wrong reset link is refused", async ({ page }) => {
   await page.getByLabel("Repeat password", { exact: true }).fill("correct horse battery");
   await page.getByRole("button", { name: "Save new password" }).click();
   await expect(page.getByText(/expired or was already used/)).toBeVisible();
+});
+
+test("see the email and change the password", async ({ page }) => {
+  const email = `test-${Date.now()}-${Math.random()}@example.com`;
+  const field = (name: string) => page.getByLabel(name, { exact: true });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Create an account" }).click();
+  await field("Email").fill(email);
+  await field("Password").fill("the old password");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("link", { name: "Profile" }).click();
+  await expect(page.getByText(email)).toBeVisible();
+  await expect(page.getByLabel("Budget per order")).toHaveValue("500");
+  await page.getByRole("button", { name: "Change password" }).click();
+  await field("Current password").fill("a wrong guess");
+  await field("New password").fill("the new password");
+  await field("Repeat new password").fill("the new password");
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page.getByText("The current password is not right.")).toBeVisible();
+  await field("Current password").fill("the old password");
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page.getByText("Password changed.")).toBeVisible();
+  await page.reload(); // Still logged in here.
+  await expect(page.getByText(email)).toBeVisible();
+  await page.getByRole("button", { name: "Log out" }).last().click();
+  await field("Email").fill(email);
+  await field("Password").fill("the new password");
+  await page.getByRole("button", { name: "Log in", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
 });
 
 test("the MCP playground calls the real server", async ({ page }) => {

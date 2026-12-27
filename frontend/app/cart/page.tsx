@@ -5,12 +5,14 @@ import { useState } from "react";
 import { CartCard, OrderCard } from "@/components/cards";
 import { Icon } from "@/components/icons";
 import { useSession } from "@/components/session";
+import { useToast } from "@/components/toast";
 import { api, messageOf, money, type Cart, type Order, type Preview } from "@/lib/api";
 
 type Placed = (Order & { status: string }) | { status: "SECOND_CONFIRMATION_REQUIRED"; confirmation_id: string; total: number };
 
 export default function CartPage() {
   const { cart, setCart, refreshCart } = useSession();
+  const toast = useToast();
   const [preview, setPreview] = useState<Preview | null>(null);
   const [confirmation, setConfirmation] = useState<{ id: string; second: boolean } | null>(null);
   const [order, setOrder] = useState<Order | null>(null);
@@ -47,6 +49,7 @@ export default function CartPage() {
       const data = await api<Placed>("POST", "/api/orders", { confirmation_id: confirmation!.id });
       if ("confirmation_id" in data) return setConfirmation({ id: data.confirmation_id, second: true });
       setOrder(data as Order);
+      toast("Your order is placed.");
       setPreview(null);
       setConfirmation(null);
       await refreshCart();
@@ -57,10 +60,7 @@ export default function CartPage() {
       <h1 className="text-2xl font-bold">Cart</h1>
       {error && <p role="alert" className="rounded-lg bg-blush p-3 text-sm text-chilli">{error}</p>}
       {order && (
-        <>
-          <p role="status" className="font-medium text-leaf">Your order is placed.</p>
-          <OrderCard key={order.order_id} initial={order} />
-        </>
+        <OrderCard key={order.order_id} initial={order} />
       )}
       {!cart?.items.length ? (
         !order && (
@@ -108,7 +108,7 @@ export default function CartPage() {
             <button className="btn-main" disabled={busy} onClick={review}>Review order</button>
           )}
           <button className="btn-plain ml-2" disabled={busy}
-            onClick={() => run(async () => { await api("DELETE", "/api/cart"); setPreview(null); setConfirmation(null); await refreshCart(); })}>
+            onClick={() => run(async () => { await api("DELETE", "/api/cart"); setPreview(null); setConfirmation(null); await refreshCart(); toast("Cart emptied."); })}>
             Empty cart
           </button>
         </>

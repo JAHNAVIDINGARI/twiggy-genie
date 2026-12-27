@@ -106,7 +106,8 @@ A box is ticked only when the feature is implemented and tested.
 - [x] Works from a real client (MCP Inspector)
 
 **Identity**
-- [x] Sign up, log in and reset a forgotten password by email
+- [x] Sign up, log in, change the password, and reset a forgotten one by email
+- [x] Profile with address, diet, allergens and a budget (₹500 for new accounts)
 - [x] `POST /api/eval/token`
 - [x] Per-user data isolation
 

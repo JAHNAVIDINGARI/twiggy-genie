@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { DishList, Lines } from "@/components/cards";
 import { useSession } from "@/components/session";
+import { useToast } from "@/components/toast";
 import { api, messageOf, type Cart, type SearchResult } from "@/lib/api";
 
 type Group = {
@@ -16,7 +17,7 @@ export default function GroupPage() {
   const [code, setCode] = useState("");
   const [found, setFound] = useState<SearchResult | null>(null);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
+  const toast = useToast();
 
   useEffect(() => {
     setCode(new URLSearchParams(location.search).get("code") ?? "");
@@ -88,8 +89,8 @@ export default function GroupPage() {
       <section className="card space-y-2 p-4">
         <p>Code <strong className="font-mono text-lg tracking-wider">{group.code}</strong></p>
         <button className="btn-plain" onClick={() =>
-          navigator.clipboard.writeText(`${location.origin}/group?code=${group.code}`).then(() => setCopied(true))}>
-          {copied ? "Copied" : "Copy invitation link"}
+          navigator.clipboard.writeText(`${location.origin}/group?code=${group.code}`).then(() => toast("Invitation link copied."))}>
+          Copy invitation link
         </button>
         <p className="text-sm">With {group.members.length ? group.members.join(", ") : "nobody else yet"}</p>
         <p className="text-sm text-soft">

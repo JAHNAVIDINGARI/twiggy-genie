@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ReplyCards } from "@/components/cards";
 import { Icon, Logo, type IconName } from "@/components/icons";
 import { useSession } from "@/components/session";
+import { useToast } from "@/components/toast";
 import { Trace } from "@/components/trace";
 import { VoiceButton } from "@/components/voice";
 import { api, messageOf, stream, type ChatMessage, type Pending, type Step } from "@/lib/api";
@@ -36,6 +37,7 @@ export default function Genie() {
   const [progress, setProgress] = useState<string | null>(null);
   const [steps, setSteps] = useState<Step[]>([]);
   const [error, setError] = useState("");
+  const toast = useToast();
   const [asking, setAsking] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const end = useRef<HTMLDivElement>(null);
@@ -79,6 +81,7 @@ export default function Genie() {
       await api("DELETE", `/api/conversations/${conversation}`);
       setPast((list) => list.filter((c) => c.conversation_id !== conversation));
       startNew();
+      toast("Chat deleted.");
     } catch (e) {
       setAsking(false);
       setError(messageOf(e));

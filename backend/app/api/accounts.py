@@ -31,6 +31,11 @@ class NewPassword(BaseModel):
     password: SecretStr = Field(min_length=8, max_length=200)
 
 
+class PasswordChange(BaseModel):
+    current_password: SecretStr = Field(max_length=200)
+    new_password: SecretStr = Field(min_length=8, max_length=200)
+
+
 class ProfileUpdate(BaseModel):
     """Only the fields that are sent change."""
 
@@ -139,6 +144,23 @@ async def reset_password(
     async with session.begin():
         user = await users.reset_password(
             session, body.token.get_secret_value(), body.password.get_secret_value(), settings
+        )
+    return token_response(user, settings)
+
+
+@router.post(
+    "/auth/change-password", tags=["auth"], dependencies=[Depends(limit_by_address("auth"))]
+)
+async def change_password(
+    body: PasswordChange, user_id: UserId, session: SessionDep, settings: SettingsDep
+) -> TokenResponse:
+    """Returns a new token, because every earlier one stops working."""
+    async with session.begin():
+        user = await users.change_password(
+            session,
+            user_id,
+            body.current_password.get_secret_value(),
+            body.new_password.get_secret_value(),
         )
     return token_response(user, settings)
 
