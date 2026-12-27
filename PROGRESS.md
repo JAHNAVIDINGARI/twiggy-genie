@@ -25,20 +25,18 @@ Last updated: 2026-12-27. Read this first when resuming work.
 | 23: Quality and security | 235 backend tests, 30 browser test runs, load test, linting and dependency audits. No independent security review |
 | 24: Bonus features | Built: live steps, live tracking, voice (not tried with a microphone), preferences, group ordering, weather, meal planner, safety passport, reasons, alternatives, MCP playground, order trust record, evaluation page, working without the model. Hinglish and time of day depend on the model |
 | 25: Deployment | Live on Neon, Render and Vercel, on free plans. CI passes |
-| 26: Live checks | Passed on 27 December 2026 for the first live version. Repeat after each Manual Deploy on Render |
+| 26: Live checks | Passed on 27 December 2026, also after the second deployment. Repeat after each Manual Deploy on Render |
 | 27: Submission | Texts drafted in [docs/SUBMISSION.md](docs/SUBMISSION.md). Links are filled in. The declaration is with the developer |
 
 ## Blocked on the developer
 
 1. **Declaration.** Complete it in [docs/SUBMISSION.md](docs/SUBMISSION.md) and submit.
-2. **Render.** Add `EMAIL_API_KEY` and `EMAIL_FROM`, then click **Manual Deploy**.
 
 The deadline is the night of 27 December 2026. The app must stay online until 31 January.
 
 ## Next actions
 
-1. Repeat the live checks after the next deployment, including a password reset.
-2. Run sample intents 26 to 40 and the 10 extra cases. On a free tier, use `--parallel 1 --pause 30`.
+1. Run sample intents 26 to 40 and the 10 extra cases. On a free tier, use `--parallel 1 --pause 30`.
 
 ## Failing tests
 

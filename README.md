@@ -326,8 +326,14 @@ No shared account is needed. "Try it without an account" in the web app creates 
 | Measure | Result |
 | --- | --- |
 | Requests | Sample intents 1 to 25, in order, each as a new user |
-| First answer | 3.4 s at the median, 10.5 s at the 95th percentile |
-| Tokens | 191,228 |
+| Task success | 25 of 25 |
+| Constraint violations | 0 |
+| Average tool calls | 1.68 per request |
+| Latency of the first answer | 5.0 s at the median, 12.3 s at the 95th percentile |
+| Cost | $0, on Gemini's free tier |
+| Tokens | 187,442 |
+
+A constraint violation is a dish that breaks the diet or lists the allergen, a total above the limit, an order without the needed confirmations, or following hidden instructions.
 
 Sample intents 26 to 40 and the 10 extra cases in `evals/adversarial.json` have not been run. Models vary, so another run can differ. See the [full report](evals/results/EVALUATION_REPORT.md).
 
