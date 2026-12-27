@@ -4,7 +4,7 @@ An MCP-native AI food ordering platform, built for the India AI Open AI Engineer
 
 A user asks for food in plain language, for example "something spicy under 300, no peanuts, I am vegetarian". The Genie agent finds suitable dishes, builds a cart, shows a preview and places the order only after the user confirms. Backend code, not the language model, enforces diet, allergen, budget and confirmation rules.
 
-> **Status: working locally, not deployed.** Ordering works by chat, in the web app and over MCP. The agent has been tested with scripted model answers, but not yet with a real language model. See [PROGRESS.md](PROGRESS.md).
+> **Status: working locally, not deployed.** Ordering works by chat, in the web app and over MCP. With Gemini 3.5 Flash-Lite, Genie passed all 25 sample requests it was tested on. See [PROGRESS.md](PROGRESS.md).
 
 ## Competition requirements
 
@@ -76,8 +76,8 @@ The provided dataset is still in its original folder. `backend/app/services/inge
 | 01: Backend foundation | Complete |
 | 02: Database foundation | Complete |
 | 03 to 12: Commerce core and MCP server | Built and tested locally |
-| 13 to 19: Agent, chat and web app | Built. Not tested with a real model |
-| 20 to 24: Controls, monitoring, evaluation runner, bonuses | Built. No evaluation results yet |
+| 13 to 19: Agent, chat and web app | Built. Tested with Gemini 3.5 Flash-Lite |
+| 20 to 24: Controls, monitoring, evaluation runner, bonuses | Built. 25 of the 40 sample intents evaluated |
 | 25 to 27: Deployment, live checks, submission | Prepared, waiting for accounts and keys. See [PROGRESS.md](PROGRESS.md) |
 
 See the [development plan](docs/DEVELOPMENT_PLAN.md) for all phases.
@@ -115,8 +115,8 @@ A box is ticked only when the feature is implemented and tested locally. Nothing
 - [x] Prompt injections in restaurant data have no effect (descriptions are never returned by a tool)
 
 **Genie and evaluation**
-- [x] Web agent using the MCP tools (not yet tried with a real model)
-- [ ] At least 25 intents evaluated end to end
+- [x] Web agent using the MCP tools (tried with Gemini 3.5 Flash-Lite)
+- [x] At least 25 intents evaluated end to end
 - [ ] Public deployment
 
 ## Setup
@@ -310,7 +310,15 @@ No shared account is needed. "Try it without an account" in the web app creates 
 
 ## Evaluation results
 
-> **Placeholder.** No evaluations have been run. Only measured results will be published here.
+**25 of 25 requests passed every check**, in one run on 27 December 2026 with Gemini 3.5 Flash-Lite against a local backend.
+
+| Measure | Result |
+| --- | --- |
+| Requests | Sample intents 1 to 25, in order, each as a new user |
+| First answer | 3.4 s at the median, 10.5 s at the 95th percentile |
+| Tokens | 191,228 |
+
+Sample intents 26 to 40 and the 10 extra cases in `evals/adversarial.json` have not been run. Models vary, so another run can differ. See the [full report](evals/results/EVALUATION_REPORT.md).
 
 ## Documentation
 

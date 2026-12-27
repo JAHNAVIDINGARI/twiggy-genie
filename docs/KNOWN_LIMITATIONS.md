@@ -3,7 +3,9 @@
 ## Not verified
 
 - The product has not been compared with the official brief. See the assumptions in [MASTER_REQUIREMENTS.md](../MASTER_REQUIREMENTS.md).
-- Genie has not been tested with a real language model. Quality, speed and cost are unknown.
+- Genie has been evaluated with one model, Gemini 3.5 Flash-Lite, in one run of 25 sample requests. The other 15 samples and the 10 extra cases have not been run.
+- The evaluation does not judge wording. In that run Genie once wrote "gluten-free" instead of "no listed gluten", and told users with a soy allergy that Chinese food was unavailable without giving the allergy as the reason.
+- Gemini's free tier allows 15 calls a minute. Above that, chat falls back to a basic search.
 - Nothing is deployed, and CI has never run on GitHub.
 - Voice input has not been tested with a microphone. It works only in browsers with speech recognition, which may send audio to the browser maker.
 

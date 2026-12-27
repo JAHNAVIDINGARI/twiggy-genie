@@ -217,4 +217,4 @@ Reasons are recorded in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 - **Proving confirmation over MCP:** an external agent could call `preview_order` and then `place_order` without asking its user. The backend can prove that a preview was confirmed by the caller, but not that a person saw it.
 - **₹2,000 rule:** it appears only in the sample intents. Confirm the exact boundary and wording in the official brief.
-- **LLM provider:** not chosen.
+- **LLM provider for the live site:** not chosen. Gemini 3.5 Flash-Lite was used for local testing.

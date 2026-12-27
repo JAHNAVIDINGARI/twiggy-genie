@@ -17,28 +17,28 @@ Last updated: 2026-12-27. Read this first when resuming work.
 | 10: Orders | Built and tested |
 | 11: Delivery simulator | Built and tested, including several workers, a new process and failing events |
 | 12: MCP server | Built and tested with the official client. Tool parameters are assumptions |
-| 13 to 16: Agent | Built. Tested with scripted answers, **not with a real model** |
+| 13 to 16: Agent | Built. Tested with scripted answers and with Gemini 3.5 Flash-Lite |
 | 17 to 19: Web app, chat and live tracking | Built and tested in Chrome at desktop and phone sizes |
 | 20: Reliability controls | Built and tested: rate limits, circuit breaker, basic search when the model is down, and off switches that work without a restart |
 | 21: Observability | Built. Metrics, the Grafana dashboard and trace export were each checked locally |
-| 22: Evaluations | Runner, 10 extra cases and results page built. **No real results yet** |
+| 22: Evaluations | Runner, 10 extra cases and results page built. Sample intents 1 to 25: 25 of 25 passed with Gemini 3.5 Flash-Lite. Intents 26 to 40 and the extra cases have not been run |
 | 23: Quality and security | 223 backend tests, 20 browser test runs, load test, linting and dependency audits. No independent security review |
 | 24: Bonus features | Built: live steps, live tracking, voice (not tried with a microphone), preferences, group ordering, weather, meal planner, safety passport, reasons, alternatives, MCP playground, order trust record, evaluation page, working without the model. Hinglish and time of day depend on the model |
 | 25: Deployment | Settings and guide written, not tried. CI has never run |
 | 26: Live checks | Not started. Needs a deployment |
-| 27: Submission | Texts drafted in [docs/SUBMISSION.md](docs/SUBMISSION.md). Links and results are missing |
+| 27: Submission | Texts drafted in [docs/SUBMISSION.md](docs/SUBMISSION.md). Links are missing |
 
 ## Blocked on the developer
 
 1. **Official brief.** It decides tool parameters, the evaluation token format and the high-value rule.
-2. **LLM provider and API key**, in `.env`.
+2. **LLM for the live site.** Gemini's free tier works locally but allows only 15 calls a minute, and one message uses several.
 3. **Hosting accounts**, and approval to commit, push and publish.
 
 The deadline is the night of 27 December 2026.
 
 ## Next actions
 
-1. Add an LLM key, run a few cases with `evals/run.py --only`, fix what fails, then run all with `--publish`.
+1. Run the remaining 25 cases. On a free tier, use `--parallel 1 --pause 30`.
 2. Compare the MCP tools and `/api/eval/token` with the brief, and fix differences.
 3. Push, deploy, and test `/mcp` from outside.
 4. Fill in the links in [docs/SUBMISSION.md](docs/SUBMISSION.md) and submit.

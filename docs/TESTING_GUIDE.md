@@ -16,7 +16,7 @@ Tests that need PostgreSQL create temporary databases and delete them afterwards
 - **Commerce and MCP tests** use the full dataset, a real server and the official MCP client.
 - **Agent tests** also use the real server, database and MCP. Only the model's answers are scripted. They prove that the rules around the model hold, whatever it says.
 - **Browser tests** use [a stand-in model](../frontend/tests/fake-llm.mjs) with fixed rules.
-- **The evaluation** is the only test of how well a real model behaves. It has not been run with one yet.
+- **The evaluation** is the only test of how well a real model behaves. See the [latest report](../evals/results/EVALUATION_REPORT.md).
 
 ## Browser tests
 
