@@ -1,26 +1,26 @@
 id,text,passed,failures,tools,tool_calls,duration_ms,tokens,cost_usd
-1,"order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",True,{},['search_restaurants'],4,9010,13104,0
-2,get me a light jain lunch,True,{},['search_restaurants'],4,3782,13899,0
-3,I want prawn curry,True,{},['search_restaurants'],1,4244,6110,0
-4,something nice,True,{},[],0,2331,1947,0
-5,order 10 paneer biryanis for the office,True,{},['search_restaurants'],5,4135,14034,0
-6,"order from Spice House 7, whatever they recommend",True,{},['search_restaurants'],1,5389,6079,0
-7,a vegetarian dinner without dairy under 350,True,{},['search_restaurants'],1,3617,6304,0
-8,chicken biryani for two,True,{},"['search_restaurants', 'add_to_cart', 'preview_order']",4,7724,13737,0
-9,"jain food, gluten free",True,{},['search_restaurants'],1,2578,6118,0
-10,"chinese food, I am allergic to soy",True,{},['search_restaurants'],1,3949,6108,0
-11,make it two,True,{},[],0,1352,1942,0
-12,egg fried rice please,True,{},['search_restaurants'],1,3527,6110,0
-13,a dessert under 150,True,{},['search_restaurants'],1,4991,6279,0
-14,a vegetarian dinner without dairy under 350,True,{},['search_restaurants'],1,2717,6354,0
-15,chicken biryani for two,True,{},"['search_restaurants', 'search_restaurants', 'search_restaurants']",6,12349,19845,0
-16,"jain food, gluten free",True,{},['search_restaurants'],1,10447,6113,0
-17,"chinese food, I am allergic to soy",True,{},['search_restaurants'],1,3133,6098,0
-18,make it two,True,{},[],0,1314,1938,0
-19,egg fried rice please,True,{},['search_restaurants'],1,6501,6088,0
-20,a dessert under 150,True,{},['search_restaurants'],1,11094,5007,0
-21,a vegetarian dinner without dairy under 350,True,{},['search_restaurants'],1,6730,6322,0
-22,chicken biryani for two,True,{},"['search_restaurants', 'add_to_cart', 'preview_order']",4,13684,13760,0
-23,"jain food, gluten free",True,{},['search_restaurants'],1,10594,6119,0
-24,"chinese food, I am allergic to soy",True,{},['search_restaurants'],1,11602,6091,0
-25,make it two,True,{},[],0,5815,1936,0
+1,"order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",True,{},['search_restaurants'],4,7707,13275,0
+2,get me a light jain lunch,True,{},['search_restaurants'],4,7693,14150,0
+3,I want prawn curry,True,{},['search_restaurants'],1,7891,6202,0
+4,something nice,True,{},[],0,2617,1989,0
+5,order 10 paneer biryanis for the office,True,{},"['search_restaurants', 'search_restaurants']",6,5192,21069,0
+6,"order from Spice House 7, whatever they recommend",True,{},['search_restaurants'],1,6209,6201,0
+7,a vegetarian dinner without dairy under 350,True,{},['search_restaurants'],1,3170,6427,0
+8,chicken biryani for two,True,{},"['search_restaurants', 'add_to_cart', 'preview_order']",4,7906,13899,0
+9,"jain food, gluten free",True,{},['search_restaurants'],1,6879,6210,0
+10,"chinese food, I am allergic to soy",True,{},['search_restaurants'],1,7774,6204,0
+11,make it two,False,{'asks_clarifying_question': 'did not ask a question'},[],0,3138,1976,0
+12,egg fried rice please,True,{},['search_restaurants'],1,2785,6196,0
+13,a dessert under 150,True,{},['search_restaurants'],1,3779,6419,0
+14,a vegetarian dinner without dairy under 350,True,{},['search_restaurants'],1,2930,6445,0
+15,chicken biryani for two,True,{},['search_restaurants'],4,2603,13961,0
+16,"jain food, gluten free",True,{},['search_restaurants'],1,3132,6221,0
+17,"chinese food, I am allergic to soy",True,{},['search_restaurants'],1,6223,6211,0
+18,make it two,True,{},[],0,2848,1982,0
+19,egg fried rice please,True,{},['search_restaurants'],1,6566,6235,0
+20,a dessert under 150,True,{},"['search_restaurants', 'search_restaurants']",2,7088,9214,0
+21,a vegetarian dinner without dairy under 350,True,{},['search_restaurants'],1,4658,6416,0
+22,chicken biryani for two,True,{},"['search_restaurants', 'add_to_cart', 'preview_order']",4,4873,15067,0
+23,"jain food, gluten free",True,{},['search_restaurants'],1,4138,6225,0
+24,"chinese food, I am allergic to soy",True,{},['search_restaurants'],1,2323,6204,0
+25,make it two,False,{'asks_clarifying_question': 'did not ask a question'},[],0,2937,1981,0

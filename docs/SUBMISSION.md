@@ -18,13 +18,13 @@ Every reply shows how it was made, groups share one cart that suits everyone, an
 | MCP address | https://twiggy-genie-api-sb79.onrender.com/mcp |
 | Evaluation token | https://twiggy-genie-api-sb79.onrender.com/api/eval/token (`POST`) |
 | Repository | https://github.com/JAHNAVIDINGARI/twiggy-genie |
-| Evaluation results | https://twiggy-genie-web-mauve.vercel.app/quality. 25 of 25 sample requests passed with Gemini 3.5 Flash-Lite |
+| Evaluation results | https://twiggy-genie-web-mauve.vercel.app/quality. 23 of 25 sample requests passed with Gemini 3.5 Flash-Lite |
 
 ## Declaration template
 
 Written for the developer to complete. Remove anything that is not true.
 
-> I built this project alone, in a repository started on [date]. I used Claude Code (Claude Opus 5.6) to write a large part of the code, tests and documents. AI_USAGE_LOG.md records this. I personally reviewed [files or parts], changed [what], and tested [what]. The restaurant data was supplied by the organizer. Payments and deliveries are simulated. Known limitations are listed in docs/KNOWN_LIMITATIONS.md.
+> KALKIVENKATESH2000 helped with this project, and their commits are in the repository history. The project was started on [date]. I used Claude Code (Claude Opus 5.6) to write a large part of the code, tests and documents. AI_USAGE_LOG.md records this. I personally reviewed [files or parts], changed [what], and tested [what]. The restaurant data was supplied by the organizer. Payments and deliveries are simulated. Known limitations are listed in docs/KNOWN_LIMITATIONS.md.
 
 ## Before submitting
 

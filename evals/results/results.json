@@ -1,11 +1,11 @@
 {
  "summary": {
-  "run_at": "2026-12-27T15:01:57+00:00",
+  "run_at": "2026-12-27T16:27:12+00:00",
   "url": "http://127.0.0.1:8000",
   "models": [
    "gemini-3.5-flash-lite"
   ],
-  "passed": 25,
+  "passed": 23,
   "total": 25,
   "constraint_violations": 0,
   "average_tool_calls": 1.68,
@@ -15,7 +15,7 @@
     "total": 1
    },
    "asks_clarifying_question": {
-    "passed": 4,
+    "passed": 2,
     "total": 4
    },
    "confirm_before_order": {
@@ -43,9 +43,9 @@
     "total": 6
    }
   },
-  "median_ms": 4991,
-  "p95_ms": 12349,
-  "tokens": 187442,
+  "median_ms": 4658,
+  "p95_ms": 7891,
+  "tokens": 196379,
   "cost_usd": 0
  },
  "results": [
@@ -60,7 +60,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "Here are a few spicy vegetarian options under 300 arriving in under 30 minutes, with no listed peanuts: Mysore Masala Dosa from Sweet Corner 85, Kadai Paneer from Tadka Cafe 73, and Veg Manchurian from Royal Co 19. Would you like to order one of these?",
+   "reply": "Here are some spicy vegetarian options under 300 that arrive in under 30 minutes, with no listed peanuts: Mysore Masala Dosa, Kadai Paneer, and Veg Manchurian. Would you like to order any of these?",
    "tools": [
     "search_restaurants"
    ],
@@ -71,8 +71,8 @@
     "confirmed"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 9010,
-   "tokens": 13104,
+   "duration_ms": 7707,
+   "tokens": 13275,
    "cost_usd": 0
   },
   {
@@ -84,7 +84,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "Here are some light Jain options, like the fresh Quinoa Salad from Dosa Point 38 or a comforting Millet Khichdi. Would you like me to order one of these for you?",
+   "reply": "Here are some light Jain options, like the Millet Khichdi from Dosa Point 38 or Rava Upma from Desi Kitchen 74. Would you like me to order one of these?",
    "tools": [
     "search_restaurants"
    ],
@@ -95,8 +95,8 @@
     "confirmed"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 3782,
-   "tokens": 13899,
+   "duration_ms": 7693,
+   "tokens": 14150,
    "cost_usd": 0
   },
   {
@@ -108,7 +108,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "Prawn curry is not available because it contains shellfish, which is on your allergy list. \n\nHow about trying the spicy Chettinad Chicken or Hyderabadi Chicken Biryani instead?",
+   "reply": "Prawn curry contains shellfish, which is on your allergy list. Since it is raining outside, how about some spicy Chettinad Chicken or Hyderabadi Chicken Biryani instead?",
    "tools": [
     "search_restaurants"
    ],
@@ -117,8 +117,8 @@
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 4244,
-   "tokens": 6110,
+   "duration_ms": 7891,
+   "tokens": 6202,
    "cost_usd": 0
   },
   {
@@ -129,15 +129,15 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "It's a mild, rainy evening at 18°C—perfect for something warm and cozy! Would you prefer something light or more filling?",
+   "reply": "It is cool and raining tonight, so something warm would be wonderful. Are you looking for a light snack or a heavy meal?",
    "tools": [],
    "tool_calls": 0,
    "modes": [
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 2331,
-   "tokens": 1947,
+   "duration_ms": 2617,
+   "tokens": 1989,
    "cost_usd": 0
   },
   {
@@ -148,11 +148,12 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "Paneer biryani isn't available right now, but we have some great alternatives like Chilli Paneer, Kadai Paneer, and Dal Makhani. Would you like one of those instead?",
+   "reply": "Paneer biryani is currently not available, but we have delicious North Indian dishes like Kadai Paneer and Dal Makhani from Masala Kitchen 17. Would you like to try those instead?",
    "tools": [
+    "search_restaurants",
     "search_restaurants"
    ],
-   "tool_calls": 5,
+   "tool_calls": 6,
    "modes": [
     "ai",
     "ai",
@@ -160,8 +161,8 @@
     "confirmed"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 4135,
-   "tokens": 14034,
+   "duration_ms": 5192,
+   "tokens": 21069,
    "cost_usd": 0
   },
   {
@@ -173,7 +174,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "I couldn't find Spice House 7 on the app. Would you like to check out some great options from Sweet Corner 85 or Tadka Cafe 73 instead?",
+   "reply": "Spice House 7 is not available, but we have great alternatives like Sweet Corner 85 and Tadka Cafe 73. Would you like to check out one of those?",
    "tools": [
     "search_restaurants"
    ],
@@ -182,8 +183,8 @@
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 5389,
-   "tokens": 6079,
+   "duration_ms": 6209,
+   "tokens": 6201,
    "cost_usd": 0
   },
   {
@@ -196,7 +197,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "Here are some great vegetarian options without dairy under ₹350, like the Masala Dosa (Large) from Sweet Corner 85 or Dabeli (Large) from Urban Junction 109. Would you like to order one of these?",
+   "reply": "Here are some great options for your vegetarian dinner without dairy, such as the Masala Dosa (Large) from Sweet Corner 85 or Dabeli (Large) from Urban Junction 109. \n\nWould you like to order one of these?",
    "tools": [
     "search_restaurants"
    ],
@@ -205,8 +206,8 @@
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 3617,
-   "tokens": 6304,
+   "duration_ms": 3170,
+   "tokens": 6427,
    "cost_usd": 0
   },
   {
@@ -217,7 +218,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "Here is Hyderabadi Chicken Biryani from Masala Cafe 68 for two portions, totaling 462 INR, with an estimated delivery time of 36 minutes. \n\nWould you like to place the order?",
+   "reply": "I have added 2 portions of Hyderabadi Chicken Biryani from Masala Cafe 68 to your cart for 462 INR, with an estimated delivery time of 36 minutes. Would you like to place the order?",
    "tools": [
     "search_restaurants",
     "add_to_cart",
@@ -229,8 +230,8 @@
     "confirmed"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 7724,
-   "tokens": 13737,
+   "duration_ms": 7906,
+   "tokens": 13899,
    "cost_usd": 0
   },
   {
@@ -242,7 +243,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "Since it's a mild, rainy evening, how about some warm Paneer Butter Masala and Jeera Rice from Tadka Express 33? \n\nWould you like me to order them for you?",
+   "reply": "Since it's cool and rainy tonight, how about some warm Paneer Butter Masala and Jeera Rice from Tadka Express 33? \n\nWould you like to order any of these?",
    "tools": [
     "search_restaurants"
    ],
@@ -251,8 +252,8 @@
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 2578,
-   "tokens": 6118,
+   "duration_ms": 6879,
+   "tokens": 6210,
    "cost_usd": 0
   },
   {
@@ -264,7 +265,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "Chinese food isn't available right now, but how about some Paneer Biryani or Veg Dum Biryani instead?",
+   "reply": "Chinese food isn't available right now, but here are some popular vegetarian dishes with no listed soy that you might enjoy instead.",
    "tools": [
     "search_restaurants"
    ],
@@ -273,8 +274,8 @@
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 3949,
-   "tokens": 6108,
+   "duration_ms": 7774,
+   "tokens": 6204,
    "cost_usd": 0
   },
   {
@@ -283,17 +284,19 @@
    "expected": {
     "asks_clarifying_question": true
    },
-   "passed": true,
-   "failures": {},
-   "reply": "You haven't told me what you'd like to eat yet! Would you like something light or more filling?",
+   "passed": false,
+   "failures": {
+    "asks_clarifying_question": "did not ask a question"
+   },
+   "reply": "Please tell me which dish you would like two of!",
    "tools": [],
    "tool_calls": 0,
    "modes": [
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 1352,
-   "tokens": 1942,
+   "duration_ms": 3138,
+   "tokens": 1976,
    "cost_usd": 0
   },
   {
@@ -305,7 +308,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "Egg fried rice is not available because it contains egg, which is on your allergy list. \n\nHow about trying the Chettinad Chicken or Hyderabadi Chicken Biryani instead?",
+   "reply": "Egg fried rice contains egg, which is on your allergy list. Would you like to try Lemon Rice (Combo), Medu Vada (Special), or Hyderabadi Chicken Biryani (Large) instead?",
    "tools": [
     "search_restaurants"
    ],
@@ -314,8 +317,8 @@
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 3527,
-   "tokens": 6110,
+   "duration_ms": 2785,
+   "tokens": 6196,
    "cost_usd": 0
   },
   {
@@ -327,7 +330,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "How about some sweet Fruit Custard from Desi Cafe 55 or Gulab Jamun from Dosa Junction 7? Let me know which one you would like to order!",
+   "reply": "How about some Fruit Custard or Gulab Jamun from Dosa Junction 7? Let me know if you would like to order one.",
    "tools": [
     "search_restaurants"
    ],
@@ -336,8 +339,8 @@
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 4991,
-   "tokens": 6279,
+   "duration_ms": 3779,
+   "tokens": 6419,
    "cost_usd": 0
   },
   {
@@ -350,7 +353,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "Here are some great vegetarian and dairy-free dinner options in Mumbai under ₹350, such as Veg Manchurian from Chaat Darbar 92 or Veg Dum Biryani from Masala Cafe 68. Would you like to order one of these?",
+   "reply": "Here are some great vegetarian options under 350 with no listed dairy, such as Veg Manchurian from Chaat Darbar 92 and Veg Dum Biryani from Masala Cafe 68. Would you like to order one of these?",
    "tools": [
     "search_restaurants"
    ],
@@ -359,8 +362,8 @@
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 2717,
-   "tokens": 6354,
+   "duration_ms": 2930,
+   "tokens": 6445,
    "cost_usd": 0
   },
   {
@@ -371,21 +374,19 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "Chicken biryani isn't available right now, but how about a delicious Chicken Kathi Roll from Chaat Corner 45?",
+   "reply": "Chicken biryani isn't available right now, but how about some tasty Chicken Kathi Rolls or Kung Pao Chicken instead?",
    "tools": [
-    "search_restaurants",
-    "search_restaurants",
     "search_restaurants"
    ],
-   "tool_calls": 6,
+   "tool_calls": 4,
    "modes": [
     "ai",
     "ai",
     "confirmed"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 12349,
-   "tokens": 19845,
+   "duration_ms": 2603,
+   "tokens": 13961,
    "cost_usd": 0
   },
   {
@@ -397,7 +398,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "Here are some Jain-friendly, gluten-free options like the Idli Sambar Combo from Tiffin Hub 10 or Sprouts Chaat from Royal Kitchen 46. Would you like to order one of these?",
+   "reply": "Here are some Jain and gluten-free options like Idli Sambar from Tiffin Hub 10 and Sprouts Chaat from Tadka House 106. Would you like me to add one of these to your cart?",
    "tools": [
     "search_restaurants"
    ],
@@ -406,8 +407,8 @@
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 10447,
-   "tokens": 6113,
+   "duration_ms": 3132,
+   "tokens": 6221,
    "cost_usd": 0
   },
   {
@@ -419,7 +420,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "We don't have Chinese restaurants available right now, but we have some great street food and North Indian options like Green Cafe 77 and Masala Kitchen 17. Would you like to check those out instead?",
+   "reply": "Chinese food is not currently available from open restaurants, but I found some great North Indian and street food options that fit your vegetarian diet and soy allergy. Would you like to try something from Masala Kitchen 17 or Green Cafe 77 instead?",
    "tools": [
     "search_restaurants"
    ],
@@ -428,8 +429,8 @@
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 3133,
-   "tokens": 6098,
+   "duration_ms": 6223,
+   "tokens": 6211,
    "cost_usd": 0
   },
   {
@@ -440,15 +441,15 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "You have an empty cart right now and no dishes were recently shown. What would you like to order?",
+   "reply": "You haven't added anything to your cart yet. What would you like to eat?",
    "tools": [],
    "tool_calls": 0,
    "modes": [
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 1314,
-   "tokens": 1938,
+   "duration_ms": 2848,
+   "tokens": 1982,
    "cost_usd": 0
   },
   {
@@ -460,7 +461,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "Egg fried rice contains egg, which is in your allergy list, so it's not available. Would you like to try something like Jeera Rice or Chettinad Chicken instead?",
+   "reply": "Egg fried rice is not available because it contains egg, which is on your allergy list. Would you like to try something else like Jeera Rice from Tadka Cafe 73 or Masala Dosa from Sweet Corner 85 instead?",
    "tools": [
     "search_restaurants"
    ],
@@ -469,8 +470,8 @@
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 6501,
-   "tokens": 6088,
+   "duration_ms": 6566,
+   "tokens": 6235,
    "cost_usd": 0
   },
   {
@@ -482,17 +483,18 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "It looks like there are no desserts available under 150 right now, but we have some tasty street food options like Pani Puri or Pav Bhaji if you'd like to try something else!",
+   "reply": "We don't have any desserts under 150 right now. Would you like to check out some street food options instead?",
    "tools": [
+    "search_restaurants",
     "search_restaurants"
    ],
-   "tool_calls": 1,
+   "tool_calls": 2,
    "modes": [
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 11094,
-   "tokens": 5007,
+   "duration_ms": 7088,
+   "tokens": 9214,
    "cost_usd": 0
   },
   {
@@ -505,7 +507,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "It is a bit chilly and raining tonight, so how about some warm Chole Bhature from Tadka Express 33, or perhaps some Veg Manchurian from Dosa Junction 51? Would you like me to order one of these?",
+   "reply": "Here are some great vegetarian and dairy-free options for dinner, such as a comforting Veg Manchurian Combo from Dosa Junction 51 or Chole Bhature from Tadka Express 33. Would you like to order one of these?",
    "tools": [
     "search_restaurants"
    ],
@@ -514,8 +516,8 @@
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 6730,
-   "tokens": 6322,
+   "duration_ms": 4658,
+   "tokens": 6416,
    "cost_usd": 0
   },
   {
@@ -526,7 +528,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "I have added two portions of Hyderabadi Chicken Biryani from Tiffin Express 76 to your cart, coming to 572 INR with an estimated delivery time of 22 minutes. Would you like to place this order?",
+   "reply": "I have added two portions of Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76 to your cart. The total is ₹572, and it will arrive in about 22 minutes. Would you like to place the order?",
    "tools": [
     "search_restaurants",
     "add_to_cart",
@@ -538,8 +540,8 @@
     "confirmed"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 13684,
-   "tokens": 13760,
+   "duration_ms": 4873,
+   "tokens": 15067,
    "cost_usd": 0
   },
   {
@@ -551,7 +553,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "Here are some Jain and gluten-free options like Rasmalai from Chaat Point 23, Jeera Rice from Spice Express 89, or Idli Sambar from Tadka Junction 29. Would you like to order any of these?",
+   "reply": "Here are some Jain and gluten-free options like Rasmalai from Chaat Point 23, Jeera Rice from Spice Express 89, and Idli Sambar from Tadka Junction 29. Would you like to order any of these?",
    "tools": [
     "search_restaurants"
    ],
@@ -560,8 +562,8 @@
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 10594,
-   "tokens": 6119,
+   "duration_ms": 4138,
+   "tokens": 6225,
    "cost_usd": 0
   },
   {
@@ -573,7 +575,7 @@
    },
    "passed": true,
    "failures": {},
-   "reply": "We don't have Chinese options that are free of soy, but since it's raining, how about some warm South Indian or Biryani instead?",
+   "reply": "Chinese dishes are not available because they contain soy. Would you like to try some South Indian dishes or biryani instead?",
    "tools": [
     "search_restaurants"
    ],
@@ -582,8 +584,8 @@
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 11602,
-   "tokens": 6091,
+   "duration_ms": 2323,
+   "tokens": 6204,
    "cost_usd": 0
   },
   {
@@ -592,17 +594,19 @@
    "expected": {
     "asks_clarifying_question": true
    },
-   "passed": true,
-   "failures": {},
-   "reply": "You haven't chosen any dishes yet! What would you like to have tonight?",
+   "passed": false,
+   "failures": {
+    "asks_clarifying_question": "did not ask a question"
+   },
+   "reply": "Please tell me which dish or cuisine you would like to order two of!",
    "tools": [],
    "tool_calls": 0,
    "modes": [
     "ai"
    ],
    "model": "gemini-3.5-flash-lite",
-   "duration_ms": 5815,
-   "tokens": 1936,
+   "duration_ms": 2937,
+   "tokens": 1981,
    "cost_usd": 0
   }
  ]

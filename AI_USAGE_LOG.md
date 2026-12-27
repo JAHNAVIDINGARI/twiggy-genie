@@ -119,3 +119,15 @@ Known limitations:
 | Tests performed | AI-run: 233 backend tests passed and the Docker test was skipped. One failed because it requires PostgreSQL 16 and this computer used version 14. The browser tests passed at desktop and phone sizes. One reset email was delivered. The tools were listed and called with MCP Inspector |
 | Problems found and fixed | The tools had no output schemas. Genie once answered with text from its own instructions |
 | Known limitations | Intents 26 to 40 and the 10 extra cases have not been run |
+
+## 2026-12-27: Quantities, vague messages and voice
+
+| Field | Details |
+| --- | --- |
+| Development phase | Phases 17, 18 and 22 |
+| AI tool used | Claude Code (Claude Opus 5.6). Genie itself used Gemini 3.5 Flash-Lite |
+| Purpose of assistance | Made "make it two" set the total in code, checked prices in replies against the order preview, made Genie always ask when a message is vague, and let Enter send a spoken message. Ran the evaluation again and updated the documentation |
+| Changes reviewed by the developer | Pending: developer to record |
+| Tests performed | AI-run: 261 backend tests passed and the Docker test was skipped. One failed because it requires PostgreSQL 16 and this computer used version 14. All 34 browser test runs passed, with a simulated microphone. 23 of 25 sample intents passed |
+| Problems found and fixed | On the live site, "make it two" once put three portions in the cart while the reply said two. Genie once suggested dishes for "something nice" instead of asking |
+| Known limitations | With an empty cart, "make it two" is sometimes answered with a statement instead of a question. Intents 26 to 40 and the 10 extra cases have not been run |

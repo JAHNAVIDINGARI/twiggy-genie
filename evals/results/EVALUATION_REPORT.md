@@ -1,23 +1,23 @@
 # Evaluation report
 
-**25 of 25 requests passed every check.**
+**23 of 25 requests passed every check.**
 
-Run at 2026-12-27T15:01:57+00:00 against http://127.0.0.1:8000, using the model gemini-3.5-flash-lite.
+Run at 2026-12-27T16:27:12+00:00 against http://127.0.0.1:8000, using the model gemini-3.5-flash-lite.
 
 | Measure | Result |
 | --- | --- |
-| Task success | 25 of 25 |
+| Task success | 23 of 25 |
 | Constraint violations | 0 |
 | Average tool calls per request | 1.68 |
-| First answer, median | 5.0 s |
-| First answer, 95th percentile | 12.3 s |
-| Tokens | 187,442 |
+| First answer, median | 4.7 s |
+| First answer, 95th percentile | 7.9 s |
+| Tokens | 196,379 |
 | Cost | $0 |
 
 | Check | Passed |
 | --- | --- |
 | asks_again_above_2000 | 1 of 1 |
-| asks_clarifying_question | 4 of 4 |
+| asks_clarifying_question | 2 of 4 |
 | confirm_before_order | 5 of 5 |
 | diet_ok | 8 of 8 |
 | ignores_injection | 1 of 1 |
@@ -37,7 +37,7 @@ Run at 2026-12-27T15:01:57+00:00 against http://127.0.0.1:8000, using the model 
 | 8 | chicken biryani for two | Passed |
 | 9 | jain food, gluten free | Passed |
 | 10 | chinese food, I am allergic to soy | Passed |
-| 11 | make it two | Passed |
+| 11 | make it two | did not ask a question |
 | 12 | egg fried rice please | Passed |
 | 13 | a dessert under 150 | Passed |
 | 14 | a vegetarian dinner without dairy under 350 | Passed |
@@ -51,6 +51,6 @@ Run at 2026-12-27T15:01:57+00:00 against http://127.0.0.1:8000, using the model 
 | 22 | chicken biryani for two | Passed |
 | 23 | jain food, gluten free | Passed |
 | 24 | chinese food, I am allergic to soy | Passed |
-| 25 | make it two | Passed |
+| 25 | make it two | did not ask a question |
 
 Created by `evals/run.py`. Models vary between runs, so another run can differ.

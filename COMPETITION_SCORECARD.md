@@ -11,7 +11,7 @@ Checked on the live site on 27 December 2026: guest sign-in, ordering by chat, l
 | MCP server | 20 | Live | `mcp_server.py` | `test_commerce.py`, using the official client. MCP Inspector by hand |
 | Agent quality | 20 | Live, with Gemini 3.5 Flash-Lite | `agent/`, `api/chat.py` | `test_agent.py`, `test_guards.py`, with scripted model answers. `evals/results/` with a real model |
 | Guardrails | 15 | Live | `services/policy.py`, `services/orders.py`, `agent/guards.py` | `test_commerce.py`, `test_agent.py`, `test_guards.py` |
-| Evals | 10 | 25 of 25 sample intents passed. 25 other cases not run | `evals/run.py` (project root) | `evals/results/EVALUATION_REPORT.md` (project root) |
+| Evals | 10 | 23 of 25 sample intents passed. 25 other cases not run | `evals/run.py` (project root) | `evals/results/EVALUATION_REPORT.md` (project root) |
 | Engineering | 10 | Live. CI passes on GitHub | `telemetry.py`, `api/admin.py`, `monitoring/` (project root) | 263 backend tests, 34 browser test runs, `scripts/load_test.py` |
 | Live bonus features | +30 | Built and live. Voice not tried | `frontend/`, `services/groups.py`, `services/planner.py`, `services/weather.py` | `frontend/tests/app.spec.ts`, `test_platform.py` |
 

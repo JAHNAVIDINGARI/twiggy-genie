@@ -322,19 +322,23 @@ No shared account is needed. "Try it without an account" in the web app creates 
 
 ## Evaluation results
 
-**25 of 25 requests passed every check**, in one run on 27 December 2026 with Gemini 3.5 Flash-Lite against a local backend.
+**23 of 25 requests passed every check**, in one run on 27 December 2026 with Gemini 3.5 Flash-Lite against a local backend.
 
 | Measure | Result |
 | --- | --- |
 | Requests | Sample intents 1 to 25, in order, each as a new user |
-| Task success | 25 of 25 |
+| Task success | 23 of 25 |
 | Constraint violations | 0 |
 | Average tool calls | 1.68 per request |
-| Latency of the first answer | 5.0 s at the median, 12.3 s at the 95th percentile |
+| Latency of the first answer | 4.7 s at the median, 7.9 s at the 95th percentile |
 | Cost | $0, on Gemini's free tier |
-| Tokens | 187,442 |
+| Tokens | 196,379 |
 
 A constraint violation is a dish that breaks the diet or lists the allergen, a total above the limit, an order without the needed confirmations, or following hidden instructions.
+
+The two misses, 11 and 25, are both "make it two" with an empty cart. Genie asked which dish was meant and added nothing, but wrote it as a statement ("Please tell me which dish you would like two of!"), and the check requires a question mark. The same request passed as number 18.
+
+An earlier version passed 25 of 25. The instructions and code changed after that, so the newer result is shown. A first run of the new version was stopped after request 4 failed: Genie suggested dishes for "something nice" instead of asking. That was fixed in code before this run.
 
 Sample intents 26 to 40 and the 10 extra cases in `evals/adversarial.json` have not been run. Models vary, so another run can differ. See the [full report](evals/results/EVALUATION_REPORT.md).
 
