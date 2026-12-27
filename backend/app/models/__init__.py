@@ -16,6 +16,7 @@ from app.models.commerce import (
     RateLimit,
     User,
 )
+from app.models.platform import Group, GroupMember, Switch
 
 __all__ = [
     "Allergen",
@@ -27,6 +28,8 @@ __all__ = [
     "Conversation",
     "Dish",
     "DishAllergen",
+    "Group",
+    "GroupMember",
     "Message",
     "Order",
     "OrderEvent",
@@ -35,5 +38,6 @@ __all__ = [
     "Profile",
     "RateLimit",
     "Restaurant",
+    "Switch",
     "User",
 ]

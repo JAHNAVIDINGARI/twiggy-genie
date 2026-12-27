@@ -14,6 +14,7 @@ from app.config import Settings
 from app.database import Database
 from app.models import Order, OrderEvent, OutboxEvent
 from app.services.orders import FINAL, schedule_next_step
+from app.services.switches import is_on
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +65,9 @@ async def run_simulator(database: Database, settings: Settings) -> None:
     """Run until cancelled. A database outage only pauses it."""
     while True:
         try:
-            if await process_next(database, settings):
+            async with database.sessions() as session:
+                running = await is_on(session, settings, "simulator")
+            if running and await process_next(database, settings):
                 continue
         except Exception as exc:
             logger.warning("simulator_paused", extra={"error_type": type(exc).__name__})

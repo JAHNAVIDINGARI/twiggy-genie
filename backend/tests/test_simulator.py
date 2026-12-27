@@ -98,7 +98,11 @@ def test_failing_steps_are_retried_and_then_stopped(seeded_url, new_order):
 
 
 def test_the_loop_survives_a_database_outage(monkeypatch):
+    settings = make_settings("postgresql+asyncpg://nobody@database.invalid/none")
     calls = []
+
+    async def always_on(*_):
+        return True
 
     async def fail_once(*_):
         calls.append(1)
@@ -106,8 +110,9 @@ def test_the_loop_survives_a_database_outage(monkeypatch):
             raise ConnectionError
         raise asyncio.CancelledError
 
+    monkeypatch.setattr(simulator, "is_on", always_on)
     monkeypatch.setattr(simulator, "process_next", fail_once)
     monkeypatch.setattr(simulator, "POLL_SECONDS", 0)
     with pytest.raises(asyncio.CancelledError):
-        asyncio.run(simulator.run_simulator(None, None))
+        asyncio.run(simulator.run_simulator(Database(settings), settings))
     assert len(calls) == 2

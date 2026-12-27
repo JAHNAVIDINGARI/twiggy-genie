@@ -105,6 +105,7 @@ class Settings(BaseSettings):
     rate_limit_auth: int = Field(default=20, gt=0, validation_alias="RATE_LIMIT_AUTH")
     rate_limit_eval_token: int = Field(default=120, gt=0, validation_alias="RATE_LIMIT_EVAL_TOKEN")
     rate_limit_mcp: int = Field(default=300, gt=0, validation_alias="RATE_LIMIT_MCP")
+    rate_limit_admin: int = Field(default=60, gt=0, validation_alias="RATE_LIMIT_ADMIN")
     rate_limit_chat: int = Field(default=20, gt=0, validation_alias="RATE_LIMIT_CHAT")
 
     # The language model behind Genie. Without a provider, chat offers basic search only.
@@ -123,6 +124,14 @@ class Settings(BaseSettings):
     # US dollars per million tokens. Known for the current Claude models.
     llm_input_price: float | None = Field(default=None, ge=0, validation_alias="LLM_INPUT_PRICE")
     llm_output_price: float | None = Field(default=None, ge=0, validation_alias="LLM_OUTPUT_PRICE")
+
+    # Lets Genie consider the weather. Sends only city coordinates to Open-Meteo.
+    weather_enabled: bool = Field(default=True, validation_alias="WEATHER_ENABLED")
+
+    # Opens the admin page and /metrics. Without it, both are closed.
+    admin_key: SecretStr | None = Field(default=None, min_length=24, validation_alias="ADMIN_KEY")
+    # Address of an OpenTelemetry collector. Unset means no traces.
+    otel_endpoint: str | None = Field(default=None, validation_alias="OTEL_EXPORTER_OTLP_ENDPOINT")
 
     # Where Genie finds the MCP server. Unset means this same app.
     mcp_server_url: str | None = Field(default=None, validation_alias="MCP_SERVER_URL")

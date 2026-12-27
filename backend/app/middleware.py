@@ -14,6 +14,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from app.config import Settings
 from app.errors import internal_error_response
 from app.logging import request_id_var
+from app.telemetry import HTTP, tracer
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +26,11 @@ MAX_LOGGED_PATH = 256
 def sanitize_path(path: str) -> str:
     """Escape control characters, which could forge log lines, and limit the length."""
     return quote(path[:MAX_LOGGED_PATH], safe="/:@-._~")[:MAX_LOGGED_PATH]
+
+
+def route_of(scope: Scope) -> str:
+    """The route's pattern, not the real path, so the number of metrics stays small."""
+    return getattr(scope.get("route"), "path", "unknown")
 
 
 class RequestContextMiddleware:
@@ -53,16 +59,20 @@ class RequestContextMiddleware:
             await send(message)
 
         try:
-            await self.app(scope, receive, send_with_request_id)
+            with tracer.start_as_current_span(f"HTTP {scope['method']}") as span:
+                await self.app(scope, receive, send_with_request_id)
+                span.set_attributes({"http.route": route_of(scope), "request_id": request_id})
             event = "request_completed"
         finally:
+            seconds = time.perf_counter() - started
+            HTTP.labels(scope["method"], route_of(scope), status_code or 0).observe(seconds)
             logger.info(
                 event,
                 extra={
                     "method": scope["method"],
                     "path": sanitize_path(scope["path"]),
                     "status_code": status_code,
-                    "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+                    "duration_ms": round(seconds * 1000, 2),
                 },
             )
             request_id_var.reset(token)

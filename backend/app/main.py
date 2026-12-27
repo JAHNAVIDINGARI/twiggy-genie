@@ -18,6 +18,7 @@ from app.mcp_server import create_mcp_app, create_mcp_server
 from app.middleware import register_middleware
 from app.schemas import ErrorResponse
 from app.services.simulator import run_simulator
+from app.telemetry import start_tracing
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +31,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.database = database
     app.state.llm = LLMGateway(settings)
     app.state.turns = set()
+    tracing = start_tracing(settings)
     simulator = None
     try:
         # Start even if the database is down: readiness reports it and recovers by itself.
@@ -47,6 +49,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             with suppress(asyncio.CancelledError):
                 await simulator
         await app.state.llm.close()
+        if tracing:
+            await asyncio.to_thread(tracing.shutdown)
         await database.close()
         logger.info("application_stopped")
 

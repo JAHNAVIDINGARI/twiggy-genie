@@ -19,9 +19,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import Settings
 from app.errors import DomainError
 from app.models import Confirmation, Order, OrderEvent, OrderItem, OutboxEvent
-from app.services import policy
+from app.services import policy, switches
 from app.services.cart import CartContents, clear_cart, describe_cart, read_cart
 from app.services.money import rupees
+from app.telemetry import ORDERS
 
 NEXT_STATUS = {
     "PLACED": "ACCEPTED",
@@ -75,8 +76,8 @@ async def preview(session: AsyncSession, user_id: UUID, settings: Settings) -> d
 async def place(
     session: AsyncSession, user_id: UUID, confirmation_id: str, settings: Settings
 ) -> dict[str, Any]:
-    if not settings.order_placement_enabled:
-        raise DomainError("ORDERING_DISABLED", "Ordering is paused. Try again later.", 503)
+    message = "Ordering is paused. Try again later."
+    await switches.require(session, settings, "order_placement", "ORDERING_DISABLED", message)
     query = (
         select(Confirmation)
         .where(Confirmation.token_hash == _hash(confirmation_id), Confirmation.user_id == user_id)
@@ -106,6 +107,7 @@ async def place(
 
     confirmation.consumed_at = datetime.now(UTC)
     if contents.total_minor > settings.high_value_limit_minor and confirmation.stage == 1:
+        ORDERS.labels("asked_again").inc()
         second = await _create_confirmation(session, user_id, contents, 2, settings)
         limit = rupees(settings.high_value_limit_minor)
         return {
@@ -146,6 +148,7 @@ async def place(
     session.add(OrderEvent(order_id=order.id, status="PLACED"))
     schedule_next_step(session, order, settings)
     await clear_cart(session, user_id)
+    ORDERS.labels("placed").inc()
     await session.refresh(order)
     return await describe_order(session, order) | {"already_placed": False}
 

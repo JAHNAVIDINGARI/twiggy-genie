@@ -16,6 +16,7 @@ import httpx2
 from tenacity import AsyncRetrying, retry_if_exception_type, stop_after_attempt, wait_random
 
 from app.config import Settings
+from app.telemetry import COST, LLM, TOKENS, tracer
 
 logger = logging.getLogger(__name__)
 
@@ -322,11 +323,14 @@ class LLMGateway:
     async def _try(self, *arguments: Any) -> Reply:
         if not self.breaker.allow():
             raise LLMUnavailable("circuit open")
+        started = time.monotonic()
         try:
-            async with asyncio.timeout(self.timeout):
-                reply = await self.provider.complete(*arguments)
+            with tracer.start_as_current_span("llm", attributes={"model": self.model}):
+                async with asyncio.timeout(self.timeout):
+                    reply = await self.provider.complete(*arguments)
         except Exception as exc:
             self.breaker.record(False)
+            LLM.labels("error").observe(time.monotonic() - started)
             # Only the kind of failure: provider messages can repeat the user's text.
             logger.warning("llm_call_failed", extra={"error_type": type(exc).__name__})
             if isinstance(exc, TimeoutError):
@@ -335,6 +339,10 @@ class LLMGateway:
                 raise
             raise LLMUnavailable(type(exc).__name__) from exc
         self.breaker.record(True)
+        LLM.labels("ok").observe(time.monotonic() - started)
+        TOKENS.labels("input").inc(reply.input_tokens)
+        TOKENS.labels("output").inc(reply.output_tokens)
+        COST.inc(self.cost(reply.input_tokens, reply.output_tokens) or 0)
         return reply
 
     async def close(self) -> None:

@@ -18,6 +18,7 @@ def build_env(template: str, password: str) -> str:
         "DATABASE_URL": url,
         "AUTH_TOKEN_SECRET": secrets.token_urlsafe(48),
         "TEST_DATABASE_URL": url,
+        "ADMIN_KEY": secrets.token_urlsafe(32),
     }.items():
         if f"\n{name}=\n" not in template:
             raise ValueError(f"{name}= is missing from .env.example")

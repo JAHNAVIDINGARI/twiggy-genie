@@ -19,8 +19,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from app.errors import AppError, DomainError, error_response
-from app.services import cart, catalogue, orders, users
+from app.errors import AppError, error_response
+from app.services import cart, catalogue, orders, switches, users
 
 logger = logging.getLogger(__name__)
 
@@ -58,10 +58,11 @@ def create_mcp_server(app: FastAPI) -> MCPServer:
         """Run one tool in one transaction and turn refusals into readable results."""
         user_id: UUID = ctx.request_context.request.state.user_id
         try:
-            if writes and not settings.mcp_writes_enabled:
-                message = "Changes through MCP are paused. Try again later."
-                raise DomainError("MCP_WRITES_DISABLED", message, 503)
             async with app.state.database.sessions() as session, session.begin():
+                if writes:
+                    message = "Changes through MCP are paused. Try again later."
+                    code = "MCP_WRITES_DISABLED"
+                    await switches.require(session, settings, "mcp_writes", code, message)
                 return _result(await action(session, user_id))
         except AppError as exc:
             return _result({"error": {"code": exc.code, "message": exc.public_message}}, True)

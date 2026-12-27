@@ -22,6 +22,7 @@ from app.agent.guards import basic_filters, find_unsupported
 from app.agent.llm import LLMGateway, LLMUnavailable, Message, ToolCall, ToolResult
 from app.agent.prompt import FIX, LIMIT_REACHED, SYSTEM
 from app.agent.tools import ToolBox, as_text
+from app.telemetry import TOOLS, tracer
 
 MAX_IDENTICAL_CALLS = 2
 LABELS = {
@@ -57,6 +58,7 @@ class TurnContext:
     known_text: str  # The user's message, earlier messages and app state.
     user_message: str
     allergens: list[str] = field(default_factory=list)
+    use_llm: bool = True
 
 
 class TurnState(TypedDict):
@@ -106,12 +108,15 @@ async def _run_tool(
     label = LABELS.get(name, name)
     runtime.stream_writer({"event": "progress", "data": {"label": label}})
     started = time.monotonic()
-    data, is_error = await runtime.context.tools.call(name, arguments)
+    with tracer.start_as_current_span(f"tool {name}"):
+        data, is_error = await runtime.context.tools.call(name, arguments)
+    seconds = time.monotonic() - started
+    TOOLS.labels(name, "refused" if is_error else "ok").observe(seconds)
     details: dict[str, Any] = {
         "tool": name,
         # Confirmation IDs are secrets, so they are never shown in the trace.
         "arguments": {k: v for k, v in arguments.items() if k != "confirmation_id"},
-        "duration_ms": round((time.monotonic() - started) * 1000),
+        "duration_ms": round(seconds * 1000),
     }
     if is_error:
         details |= {"status": "refused", "note": (data.get("error") or {}).get("message", "")}
@@ -167,6 +172,8 @@ async def think(state: TurnState, runtime: Runtime[TurnContext]) -> dict[str, An
     tools = [t for t in context.tools.tools if t.name != "place_order"]
     may_use_tools = not _limit_reached(state, context) and not state["fixes"]
     try:
+        if not context.use_llm:
+            raise LLMUnavailable("switched off")
         reply = await context.llm.complete(SYSTEM, state["messages"], tools, may_use_tools)
     except LLMUnavailable as exc:
         step = _step(runtime, "model", "AI model unavailable", status="error", note=str(exc))

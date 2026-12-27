@@ -11,7 +11,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent import guards
@@ -19,8 +19,11 @@ from app.agent.graph import GRAPH, TurnContext, new_state
 from app.agent.llm import Message as LLMMessage
 from app.agent.tools import open_toolbox
 from app.errors import DomainError
-from app.models import City, Conversation, Message, Profile, User
+from app.models import City, Conversation, Message, Order, OrderItem, Profile, User
 from app.services import users
+from app.services.catalogue import get_restrictions
+from app.services.weather import current_weather
+from app.telemetry import TURNS
 
 logger = logging.getLogger(__name__)
 
@@ -80,6 +83,19 @@ async def read_conversation(
     }
 
 
+async def _often_ordered(session: AsyncSession, user_id: UUID) -> list[str]:
+    """Genie's memory of favourites, taken from real orders."""
+    query = (
+        select(OrderItem.name)
+        .join(Order, Order.id == OrderItem.order_id)
+        .where(Order.user_id == user_id, Order.status != "CANCELLED")
+        .group_by(OrderItem.name)
+        .order_by(func.count().desc(), func.max(Order.created_at).desc())
+        .limit(3)
+    )
+    return list(await session.scalars(query))
+
+
 async def start_turn(
     session: AsyncSession,
     user: User,
@@ -132,7 +148,15 @@ async def start_turn(
         "profile": {k: details[k] for k in names if details[k]},
         "local_time": local.strftime("%A %H:%M"),
         "recently_shown": state.get("shown", []),
+        "often_ordered": await _often_ordered(session, user.id),
     }
+    restrictions = await get_restrictions(session, user.id)
+    if restrictions.diet != profile.diet or restrictions.allergens - {*profile.allergens}:
+        # For example because of a group order.
+        app_state["cart_rules"] = {
+            "diet": restrictions.diet,
+            "allergens": sorted(restrictions.allergens),
+        }
     return {
         "conversation_id": conversation.id,
         "user_id": user.id,
@@ -141,6 +165,7 @@ async def start_turn(
         "confirmed": confirmed,
         "allergens": state["allergens"],
         "app_state": app_state,
+        "city": (float(city.latitude), float(city.longitude)) if city else None,
     }
 
 
@@ -178,6 +203,9 @@ async def _run_graph(
         user = await session.get_one(User, turn["user_id"])
         # Genie acts as this user and nobody else, for the length of one turn.
         token = users.create_token(user, settings, ttl_seconds=120)
+    if settings.weather_enabled and turn["city"] and not turn["confirmed"] and turn["use_llm"]:
+        if weather := await current_weather(*turn["city"]):
+            turn["app_state"]["weather"] = weather
     messages = _build_messages(turn)
     state = new_state(messages, turn["confirmed"])
     async with open_toolbox(
@@ -191,6 +219,7 @@ async def _run_graph(
             known_text=" ".join(m.user or m.assistant or "" for m in messages),
             user_message=turn["text"],
             allergens=turn["allergens"],
+            use_llm=turn.get("use_llm", True),
         )
         async for kind, value in GRAPH.astream(
             state,
@@ -219,6 +248,7 @@ async def _finish_turn(app: FastAPI, turn: dict[str, Any], started: float) -> di
         "tool_calls": len(state["calls"]),
         "duration_ms": round((time.monotonic() - started) * 1000),
     }
+    TURNS.labels(state["mode"]).observe(time.monotonic() - started)
     details = {"cards": state["cards"], "trace": state["trace"], "usage": usage}
     async with app.state.database.sessions() as session, session.begin():
         conversation = await find_conversation(

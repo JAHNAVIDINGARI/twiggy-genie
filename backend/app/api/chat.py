@@ -10,8 +10,7 @@ from pydantic import BaseModel, Field, model_validator
 from app.agent import chat
 from app.api.dependencies import CurrentUser, SettingsDep, UserId
 from app.database import SessionDep
-from app.errors import DomainError
-from app.services import users
+from app.services import switches, users
 
 router = APIRouter(prefix="/api", tags=["chat"])
 
@@ -40,8 +39,8 @@ async def send(
     settings: SettingsDep,
 ) -> StreamingResponse:
     """Events: started, progress, step, then done (or error)."""
-    if not settings.agent_enabled:
-        raise DomainError("AGENT_DISABLED", "Genie is paused. You can still search and order.", 503)
+    message = "Genie is paused. You can still search and order."
+    await switches.require(session, settings, "agent", "AGENT_DISABLED", message)
     await users.check_rate_limit(session, f"chat:{user.id}", settings.rate_limit_chat)
     async with session.begin():
         turn = await chat.start_turn(
@@ -52,6 +51,7 @@ async def send(
             body.action_id,
             settings.agent_timeout_seconds,
         )
+        turn["use_llm"] = await switches.is_on(session, settings, "llm")
     headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
     stream = chat.stream_turn(request.app, turn)
     return StreamingResponse(stream, media_type="text/event-stream", headers=headers)

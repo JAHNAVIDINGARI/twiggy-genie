@@ -7,9 +7,8 @@ from pydantic import AliasChoices, BaseModel, ConfigDict, Field, SecretStr, mode
 
 from app.api.dependencies import CurrentUser, SettingsDep, UserId, limit_by_address
 from app.database import SessionDep
-from app.errors import DomainError
 from app.models import User
-from app.services import users
+from app.services import switches, users
 
 router = APIRouter(prefix="/api")
 
@@ -125,10 +124,10 @@ async def evaluation_token(
     body: EvaluationProfile | None = None,
 ) -> dict[str, Any]:
     """Create a new, separate user with this profile and return a token for /mcp."""
-    if not settings.eval_token_enabled:
-        raise DomainError("EVAL_TOKEN_DISABLED", "Evaluation tokens are turned off.", 503)
     profile = (body or EvaluationProfile()).model_dump()
     async with session.begin():
+        message = "Evaluation tokens and guest visits are turned off."
+        await switches.require(session, settings, "eval_token", "EVAL_TOKEN_DISABLED", message)
         user = await users.create_evaluation_user(session, profile)
         details = await users.describe_profile(session, user)
     shown = {name: details[name] for name in ("diet", "allergens", "city", "budget")}

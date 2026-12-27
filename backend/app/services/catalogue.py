@@ -11,7 +11,17 @@ from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.errors import DomainError
-from app.models import Allergen, Cart, City, Dish, DishAllergen, Profile, Restaurant
+from app.models import (
+    Allergen,
+    Cart,
+    City,
+    Dish,
+    DishAllergen,
+    Group,
+    GroupMember,
+    Profile,
+    Restaurant,
+)
 from app.services.money import rupees, to_minor
 from app.services.policy import (
     DISCLAIMER,
@@ -24,6 +34,7 @@ from app.services.policy import (
     normalize_allergens,
     normalize_diet,
     problems,
+    strictest_diet,
 )
 from app.services.users import find_city
 
@@ -90,10 +101,24 @@ async def get_restrictions(
     profile = await session.get_one(Profile, user_id)
     cart = await session.get_one(Cart, user_id)
     tracked = await session.scalars(select(Allergen.code))
+    # In a group, the host's cart must suit every member.
+    query = (
+        select(Profile)
+        .join(GroupMember, GroupMember.user_id == Profile.user_id)
+        .join(Group, Group.code == GroupMember.code)
+        .where(Group.host_id == user_id)
+        .execution_options(populate_existing=True)
+    )
+    members = (await session.scalars(query)).all()
     return Restrictions(
-        diet=profile.diet,
+        diet=strictest_diet([profile.diet, *(m.diet for m in members)]),
         allergens=frozenset(
-            [*profile.allergens, *cart.extra_allergens, *normalize_allergens(extra_allergens)]
+            [
+                *profile.allergens,
+                *(a for m in members for a in m.allergens),
+                *cart.extra_allergens,
+                *normalize_allergens(extra_allergens),
+            ]
         ),
         tracked_allergens=frozenset(tracked),
     )

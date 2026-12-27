@@ -30,6 +30,7 @@ from app.services.ingestion import ingest
 ALLOWED_ORIGIN = "https://app.example.com"
 # Never contacted: unit tests replace the database check.
 FAKE_DATABASE_URL = "postgresql+asyncpg://user:do-not-leak@database.invalid/none"
+ADMIN_KEY = "only-for-tests-admin-key"
 ROOT = Path(__file__).resolve().parents[2]
 ALEMBIC_INI = ROOT / "backend" / "alembic.ini"
 CITIES = ROOT / "data" / "cities.json"
@@ -40,11 +41,14 @@ DATASET = ROOT / "1797832421911-twiggy_genie_v1" / "twiggy_genie_v1"
 def clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     """Stop the developer's own environment and .env file from affecting tests."""
     for name in list(os.environ):
-        if name.upper().startswith(("APP_", "DATABASE_", "LLM_", "MCP_", "AGENT_")):
+        if name.upper().startswith(
+            ("APP_", "DATABASE_", "LLM_", "MCP_", "AGENT_", "ADMIN_", "OTEL_")
+        ):
             monkeypatch.delenv(name)
     monkeypatch.setitem(Settings.model_config, "env_file", None)
     monkeypatch.setenv("DATABASE_URL", FAKE_DATABASE_URL)
     monkeypatch.setenv("AUTH_TOKEN_SECRET", "test-only-" * 5)
+    monkeypatch.setenv("WEATHER_ENABLED", "false")  # Tests never use the internet.
 
 
 @pytest.fixture
@@ -155,6 +159,7 @@ def read_dataset() -> tuple[list[dict], list[dict], list[dict]]:
 def make_settings(url: str, **changes) -> Settings:
     """Settings for session fixtures, which run before the environment is cleaned."""
     values = {"env": "test", "database_ssl_mode": "disable", "auth_token_secret": "test-only-" * 5}
+    values |= {"weather_enabled": False, "admin_key": ADMIN_KEY}
     return Settings(_env_file=None, database_url=url, **values | changes)
 
 
@@ -190,7 +195,7 @@ def live_app(seeded_url: str) -> Iterator[FastAPI]:
     """The app on a real port, so tests use real HTTP and the real MCP client."""
     with socket.create_server(("127.0.0.1", 0)) as probe:
         port = probe.getsockname()[1]
-    limits = {f"rate_limit_{n}": 100_000 for n in ("auth", "eval_token", "mcp", "chat")}
+    limits = {f"rate_limit_{n}": 100_000 for n in ("auth", "eval_token", "mcp", "chat", "admin")}
     app = create_app(make_settings(seeded_url, port=port, simulator_step_seconds=0.5, **limits))
     server = uvicorn.Server(uvicorn.Config(app, port=port, log_config=None))
     thread = threading.Thread(target=server.run)

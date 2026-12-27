@@ -69,6 +69,14 @@ def _key(value: str) -> str:
     return "_".join(value.strip().lower().replace("-", " ").replace("_", " ").split())
 
 
+# Each diet allows everything the ones before it allow.
+STRICTEST_FIRST = ("jain", "veg", "eggetarian", "nonveg")
+
+
+def strictest_diet(diets: Iterable[str]) -> str:
+    return min(diets, key=STRICTEST_FIRST.index)
+
+
 def normalize_diet(value: str) -> str:
     key = _key(value)
     diet = DIET_NAMES.get(key, key)
