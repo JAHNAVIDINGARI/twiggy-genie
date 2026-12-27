@@ -9,6 +9,8 @@ import { useSession } from "./session";
 const LINKS = [
   ["/", "Genie"],
   ["/search", "Search"],
+  ["/plan", "Plan"],
+  ["/group", "Group"],
   ["/cart", "Cart"],
   ["/orders", "Orders"],
   ["/profile", "Profile"],
@@ -18,6 +20,7 @@ const LINKS = [
 export function Shell({ children }: { children: ReactNode }) {
   const { ready, profile, cart, signOut } = useSession();
   const path = usePathname();
+  if (path === "/quality" || path === "/admin") return <main>{children}</main>; // No account needed.
   if (!ready) return <p className="p-8 text-soft" role="status">Loading…</p>;
   if (!profile) return <Login />;
   const count = cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;

@@ -24,7 +24,8 @@ export function VegMark({ type }: { type: Dish["veg_type"] }) {
 
 const words = (code: string) => code.replaceAll("_", " ").toLowerCase();
 
-export function DishRow({ dish }: { dish: Dish }) {
+/** onAdd replaces adding to the user's own cart, for example in a group. */
+export function DishRow({ dish, onAdd }: { dish: Dish; onAdd?: (dish: Dish) => Promise<void> }) {
   const { setCart } = useSession();
   const [state, setState] = useState("");
   const [error, setError] = useState("");
@@ -33,7 +34,8 @@ export function DishRow({ dish }: { dish: Dish }) {
     setState("Adding…");
     setError("");
     try {
-      setCart(await api<Cart>("POST", "/api/cart/items", { dish_id: dish.dish_id }));
+      if (onAdd) await onAdd(dish);
+      else setCart(await api<Cart>("POST", "/api/cart/items", { dish_id: dish.dish_id }));
       setState("Added");
     } catch (e) {
       setError(messageOf(e));
@@ -221,8 +223,8 @@ export function OrderCard({ initial }: { initial: Order }) {
   );
 }
 
-export function DishList({ dishes }: { dishes: Dish[] }) {
-  return <ul className="divide-y divide-line">{dishes.map((d) => <DishRow key={d.dish_id} dish={d} />)}</ul>;
+export function DishList({ dishes, onAdd }: { dishes: Dish[]; onAdd?: (dish: Dish) => Promise<void> }) {
+  return <ul className="divide-y divide-line">{dishes.map((d) => <DishRow key={d.dish_id} dish={d} onAdd={onAdd} />)}</ul>;
 }
 
 /** The verified facts behind a reply: always tool results, never model text. */

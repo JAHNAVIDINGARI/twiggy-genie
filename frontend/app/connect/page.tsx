@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { API, messageOf, savedToken } from "@/lib/api";
 
@@ -65,6 +66,7 @@ export default function Connect() {
           <p className="mt-1 text-soft">Anyone with this token can order as you. It stops working when it expires.</p>
         </dd>
       </dl>
+      <p className="text-sm"><Link className="text-leaf underline" href="/quality">See how Genie performs in tests</Link></p>
       <section className="card space-y-3 p-4">
         <h2 className="font-semibold">Playground</h2>
         <p className="text-sm text-soft">Calls run on your own cart and orders.</p>
