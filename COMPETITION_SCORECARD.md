@@ -2,7 +2,7 @@
 
 This records verified coverage. It is not a prediction of marks. The criteria and points come from the developer's notes, because the official brief is not in this repository.
 
-Checked on the live site on 27 December 2026: guest sign-in, ordering by chat, live tracking, every page, the eight MCP tools, and refusals of an unsafe dish and a false confirmation. Password reset, output schemas and deleting chats were added later and checked locally.
+Checked on the live site on 27 December 2026: guest sign-in, ordering by chat, live tracking, every page, the eight MCP tools, and refusals of an unsafe dish and a false confirmation. After the second deployment: a password reset email, output schemas, search filters and deleting a chat.
 
 | Area | Points | Status | Code (in `backend/app/`) | Test evidence (in `backend/tests/`) |
 | --- | --- | --- | --- | --- |

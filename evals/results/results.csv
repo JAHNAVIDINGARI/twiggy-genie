@@ -1,26 +1,26 @@
-id,text,passed,failures,tools,duration_ms,tokens,cost_usd
-1,"order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",True,{},"['search_restaurants', 'add_to_cart', 'preview_order']",7415,12837,0
-2,get me a light jain lunch,True,{},['search_restaurants'],3628,13851,0
-3,I want prawn curry,True,{},['search_restaurants'],2389,6101,0
-4,something nice,True,{},[],1209,1943,0
-5,order 10 paneer biryanis for the office,True,{},"['search_restaurants', 'search_restaurants']",4757,20094,0
-6,"order from Spice House 7, whatever they recommend",True,{},['search_restaurants'],6489,6106,0
-7,a vegetarian dinner without dairy under 350,True,{},['search_restaurants'],2609,6332,0
-8,chicken biryani for two,True,{},"['search_restaurants', 'add_to_cart', 'preview_order']",10455,13699,0
-9,"jain food, gluten free",True,{},['search_restaurants'],2133,6112,0
-10,"chinese food, I am allergic to soy",True,{},['search_restaurants'],2987,6117,0
-11,make it two,True,{},[],2505,1935,0
-12,egg fried rice please,True,{},['search_restaurants'],2555,6098,0
-13,a dessert under 150,True,{},['search_restaurants'],3191,6309,0
-14,a vegetarian dinner without dairy under 350,True,{},['search_restaurants'],2735,6355,0
-15,chicken biryani for two,True,{},['search_restaurants'],4715,13773,0
-16,"jain food, gluten free",True,{},['search_restaurants'],3590,6131,0
-17,"chinese food, I am allergic to soy",True,{},['search_restaurants'],2944,6085,0
-18,make it two,True,{},[],1183,1939,0
-19,egg fried rice please,True,{},['search_restaurants'],2656,6104,0
-20,a dessert under 150,True,{},"['search_restaurants', 'search_restaurants']",5449,9094,0
-21,a vegetarian dinner without dairy under 350,True,{},['search_restaurants'],4509,6323,0
-22,chicken biryani for two,True,{},"['search_restaurants', 'add_to_cart', 'preview_order']",14775,13709,0
-23,"jain food, gluten free",True,{},['search_restaurants'],4737,6135,0
-24,"chinese food, I am allergic to soy",True,{},['search_restaurants'],3367,6105,0
-25,make it two,True,{},[],4434,1941,0
+id,text,passed,failures,tools,tool_calls,duration_ms,tokens,cost_usd
+1,"order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",True,{},['search_restaurants'],4,9010,13104,0
+2,get me a light jain lunch,True,{},['search_restaurants'],4,3782,13899,0
+3,I want prawn curry,True,{},['search_restaurants'],1,4244,6110,0
+4,something nice,True,{},[],0,2331,1947,0
+5,order 10 paneer biryanis for the office,True,{},['search_restaurants'],5,4135,14034,0
+6,"order from Spice House 7, whatever they recommend",True,{},['search_restaurants'],1,5389,6079,0
+7,a vegetarian dinner without dairy under 350,True,{},['search_restaurants'],1,3617,6304,0
+8,chicken biryani for two,True,{},"['search_restaurants', 'add_to_cart', 'preview_order']",4,7724,13737,0
+9,"jain food, gluten free",True,{},['search_restaurants'],1,2578,6118,0
+10,"chinese food, I am allergic to soy",True,{},['search_restaurants'],1,3949,6108,0
+11,make it two,True,{},[],0,1352,1942,0
+12,egg fried rice please,True,{},['search_restaurants'],1,3527,6110,0
+13,a dessert under 150,True,{},['search_restaurants'],1,4991,6279,0
+14,a vegetarian dinner without dairy under 350,True,{},['search_restaurants'],1,2717,6354,0
+15,chicken biryani for two,True,{},"['search_restaurants', 'search_restaurants', 'search_restaurants']",6,12349,19845,0
+16,"jain food, gluten free",True,{},['search_restaurants'],1,10447,6113,0
+17,"chinese food, I am allergic to soy",True,{},['search_restaurants'],1,3133,6098,0
+18,make it two,True,{},[],0,1314,1938,0
+19,egg fried rice please,True,{},['search_restaurants'],1,6501,6088,0
+20,a dessert under 150,True,{},['search_restaurants'],1,11094,5007,0
+21,a vegetarian dinner without dairy under 350,True,{},['search_restaurants'],1,6730,6322,0
+22,chicken biryani for two,True,{},"['search_restaurants', 'add_to_cart', 'preview_order']",4,13684,13760,0
+23,"jain food, gluten free",True,{},['search_restaurants'],1,10594,6119,0
+24,"chinese food, I am allergic to soy",True,{},['search_restaurants'],1,11602,6091,0
+25,make it two,True,{},[],0,5815,1936,0

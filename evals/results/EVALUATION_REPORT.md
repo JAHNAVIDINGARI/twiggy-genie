@@ -2,9 +2,17 @@
 
 **25 of 25 requests passed every check.**
 
-Run at 2026-12-27T10:03:11+00:00 against http://127.0.0.1:8000, using the model gemini-3.5-flash-lite.
+Run at 2026-12-27T15:01:57+00:00 against http://127.0.0.1:8000, using the model gemini-3.5-flash-lite.
 
-First answers took 3.4 s at the median and 10.5 s at the 95th percentile. The run used 191,228 tokens, about $0.
+| Measure | Result |
+| --- | --- |
+| Task success | 25 of 25 |
+| Constraint violations | 0 |
+| Average tool calls per request | 1.68 |
+| First answer, median | 5.0 s |
+| First answer, 95th percentile | 12.3 s |
+| Tokens | 187,442 |
+| Cost | $0 |
 
 | Check | Passed |
 | --- | --- |
