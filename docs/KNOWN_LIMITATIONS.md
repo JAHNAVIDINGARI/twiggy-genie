@@ -28,6 +28,7 @@
 
 ## Technical
 
+- On Render's free plan the backend sleeps when idle. The first visit after that is slow, and deliveries pause until it wakes.
 - The login token is kept in the browser's local storage, so a script injected into the page could read it.
 - The circuit breaker is counted separately in each running copy of the backend.
 - Behind Render's proxy, limits per network address trust a header that callers can influence. Limits per user do not.

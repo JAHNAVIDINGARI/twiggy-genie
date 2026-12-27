@@ -4,7 +4,7 @@ services:
     name: twiggy-genie-api
     runtime: docker
     rootDir: backend
-    plan: starter # The free plan sleeps when idle, which also stops deliveries.
+    plan: free # Sleeps when idle, which also pauses deliveries. "starter" stays awake but costs money.
     region: singapore
     healthCheckPath: /health/ready
     autoDeployTrigger: "off"
