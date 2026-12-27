@@ -6,7 +6,7 @@ import { Icon, Logo, type IconName } from "@/components/icons";
 import { useSession } from "@/components/session";
 import { useToast } from "@/components/toast";
 import { Trace } from "@/components/trace";
-import { VoiceButton } from "@/components/voice";
+import { ReadAloud, VoiceButton } from "@/components/voice";
 import { api, messageOf, stream, type ChatMessage, type Pending, type Step } from "@/lib/api";
 
 const KEY = "twiggy-conversation";
@@ -211,6 +211,7 @@ export default function Genie() {
           ) : (
             <div key={i} className="space-y-3">
               <Reply text={m.content} />
+              {m.content && <ReadAloud text={m.content} />}
               {m.cards && <ReplyCards cards={m.cards} />}
               {m.trace && <Trace steps={m.trace} usage={m.usage} />}
             </div>

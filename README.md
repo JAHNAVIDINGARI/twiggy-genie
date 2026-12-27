@@ -224,7 +224,7 @@ Open http://localhost:3001. If the backend does not use port 8000, change the ad
 
 | Page | What it does |
 | --- | --- |
-| Genie | Order by chat or voice, and see how each reply was made |
+| Genie | Order by chat or voice, have replies read aloud, and see how each reply was made |
 | Search, Cart, Orders | Order without the agent, and follow a delivery |
 | Plan | One meal a day, within a budget |
 | Group | Several people fill one cart that suits everyone |

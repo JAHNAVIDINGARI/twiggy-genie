@@ -7,6 +7,7 @@
 - The evaluation does not judge wording. In that run Genie once wrote "gluten-free" instead of "no listed gluten", and told users with a soy allergy that Chinese food was unavailable without giving the allergy as the reason.
 - Gemini's free tier allows 15 calls a minute. Above that, chat falls back to a basic search.
 - Voice input has not been tested with a microphone. It works only in browsers with speech recognition, which may send audio to the browser maker.
+- "Read aloud" uses the voices of the browser and device. A Hindi reply needs a Hindi voice, and some voices send the text to their maker. It was tested with a simulated voice only.
 
 ## Safety
 

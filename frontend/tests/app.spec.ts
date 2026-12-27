@@ -56,6 +56,47 @@ test("speak a message and send it with Enter", async ({ page }) => {
   await expect(page.getByText("I did not catch that.")).toHaveCount(0);
 });
 
+test("have a reply read aloud, one at a time", async ({ page }) => {
+  await page.addInitScript(() => {
+    const said: string[] = [];
+    let current: SpeechSynthesisUtterance | null = null;
+    const speechSynthesis = {
+      speak(utterance: SpeechSynthesisUtterance) {
+        current = utterance;
+        said.push(`${utterance.lang}: ${utterance.text}`);
+      },
+      cancel() {
+        const stopped = current;
+        current = null;
+        setTimeout(() => stopped?.onerror?.({ error: "canceled" } as SpeechSynthesisErrorEvent)); // Late, as in Chrome.
+      },
+      finish: () => current?.onend?.({} as SpeechSynthesisEvent),
+    };
+    Object.defineProperty(window, "speechSynthesis", { value: speechSynthesis });
+    Object.assign(window, { said });
+  });
+  await enter(page);
+  await ask(page, "order a dosa");
+  await expect(page.getByText("Shall I place the order?")).toBeVisible();
+  const read = page.getByRole("button", { name: "Read aloud" });
+  const stop = page.getByRole("button", { name: "Stop reading" });
+  await read.click();
+  expect(await page.evaluate(() => (window as any).said.at(-1))).toMatch(/^en-IN: .*Shall I place the order\?/s);
+  await stop.click();
+  await read.click(); // The first one reports its end only now, which must not reset the second.
+  await page.waitForTimeout(100);
+  await expect(stop).toBeVisible();
+  await page.evaluate(() => (window as any).speechSynthesis.finish());
+  await expect(read).toBeVisible();
+
+  await ask(page, "order a dosa");
+  await expect(read).toHaveCount(2);
+  await read.first().click();
+  await read.click(); // The other reply takes over.
+  await expect(stop).toHaveCount(1);
+  await expect(read).toHaveCount(1);
+});
+
 test("delete a chat, after asking", async ({ page }) => {
   await enter(page);
   await expect(page.getByRole("button", { name: "Delete chat" })).toHaveCount(0); // Nothing to delete yet.

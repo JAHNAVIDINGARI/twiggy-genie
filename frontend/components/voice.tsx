@@ -35,6 +35,7 @@ export function VoiceButton({ onText, disabled }: { onText: (text: string) => vo
     recognition.onend = () => setListening(false);
     setError("");
     setListening(true);
+    window.speechSynthesis?.cancel(); // Or it would hear Genie.
     recognition.start();
   }
 
@@ -52,5 +53,41 @@ export function VoiceButton({ onText, disabled }: { onText: (text: string) => vo
       </label>
       {error && <span role="alert" className="text-chilli">{error}</span>}
     </div>
+  );
+}
+
+/** Reads a reply aloud with the browser's own voice. Hidden where the browser has none. */
+export function ReadAloud({ text }: { text: string }) {
+  const [supported, setSupported] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const speech = useRef<SpeechSynthesisUtterance | null>(null);
+
+  useEffect(() => {
+    setSupported("speechSynthesis" in window);
+    return () => {
+      if (speech.current) window.speechSynthesis.cancel();
+    };
+  }, []);
+  if (!supported) return null;
+
+  function toggle() {
+    window.speechSynthesis.cancel(); // Only one reply at a time.
+    if (speaking) return setSpeaking(false);
+    const utterance = new SpeechSynthesisUtterance(text.replaceAll("**", ""));
+    utterance.lang = /[\u0900-\u097F]/.test(text) ? "hi-IN" : "en-IN";
+    utterance.onend = utterance.onerror = () => {
+      if (speech.current !== utterance) return; // An older one, already replaced.
+      speech.current = null;
+      setSpeaking(false);
+    };
+    speech.current = utterance;
+    setSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  }
+
+  return (
+    <button type="button" className="btn-plain" onClick={toggle}>
+      <Icon name={speaking ? "stop" : "speaker"} className="size-4" /> {speaking ? "Stop reading" : "Read aloud"}
+    </button>
   );
 }
