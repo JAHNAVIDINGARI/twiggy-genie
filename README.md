@@ -4,7 +4,7 @@ An MCP-native AI food ordering platform, built for the India AI Open AI Engineer
 
 A user asks for food in plain language, for example "something spicy under 300, no peanuts, I am vegetarian". The Genie agent finds suitable dishes, builds a cart, shows a preview and places the order only after the user confirms. Backend code, not the language model, enforces diet, allergen, budget and confirmation rules.
 
-> **Status: working locally, not deployed.** Ordering works by chat, in the web app and over MCP. With Gemini 3.5 Flash-Lite, Genie passed all 25 sample requests it was tested on. See [PROGRESS.md](PROGRESS.md).
+> **Status: live at [twiggy-genie-web-mauve.vercel.app](https://twiggy-genie-web-mauve.vercel.app).** Ordering works by chat, in the web app and over MCP. The backend runs on a free plan and sleeps when idle, so the first request can take about a minute. With Gemini 3.5 Flash-Lite, Genie passed all 25 sample requests it was tested on. See [PROGRESS.md](PROGRESS.md).
 
 ## Competition requirements
 
@@ -78,13 +78,13 @@ The provided dataset is still in its original folder. `backend/app/services/inge
 | 03 to 12: Commerce core and MCP server | Built and tested locally |
 | 13 to 19: Agent, chat and web app | Built. Tested with Gemini 3.5 Flash-Lite |
 | 20 to 24: Controls, monitoring, evaluation runner, bonuses | Built. 25 of the 40 sample intents evaluated |
-| 25 to 27: Deployment, live checks, submission | Prepared, waiting for accounts and keys. See [PROGRESS.md](PROGRESS.md) |
+| 25 to 27: Deployment, live checks, submission | Deployed and checked. The submission is with the developer. See [PROGRESS.md](PROGRESS.md) |
 
 See the [development plan](docs/DEVELOPMENT_PLAN.md) for all phases.
 
 ## Mandatory feature checklist
 
-A box is ticked only when the feature is implemented and tested locally. Nothing is deployed yet.
+A box is ticked only when the feature is implemented and tested.
 
 **Commerce API**
 - [x] Dataset seeded with original IDs
@@ -102,8 +102,11 @@ A box is ticked only when the feature is implemented and tested locally. Nothing
 - [x] `place_order`
 - [x] `track_order`
 - [x] `cancel_order`
+- [x] Typed input and output schemas for every tool
+- [x] Works from a real client (MCP Inspector)
 
 **Identity**
+- [x] Sign up, log in and reset a forgotten password by email
 - [x] `POST /api/eval/token`
 - [x] Per-user data isolation
 
@@ -117,7 +120,7 @@ A box is ticked only when the feature is implemented and tested locally. Nothing
 **Genie and evaluation**
 - [x] Web agent using the MCP tools (tried with Gemini 3.5 Flash-Lite)
 - [x] At least 25 intents evaluated end to end
-- [ ] Public deployment
+- [x] Public deployment
 
 ## Setup
 
@@ -254,7 +257,13 @@ $user.token
 | URL | `http://127.0.0.1:8000/mcp` |
 | Header | `Authorization: Bearer TOKEN` |
 
-`npx @modelcontextprotocol/inspector` can be used to try the tools by hand.
+MCP Inspector is a quick way to try the tools by hand. It has been used to list them and to call `search_restaurants` and `place_order`:
+
+```
+npx @modelcontextprotocol/inspector --cli http://127.0.0.1:8000/mcp --transport http --header "Authorization: Bearer TOKEN" --method tools/list
+```
+
+Claude Desktop and Cursor have not been tried.
 
 ### Errors
 
@@ -296,13 +305,15 @@ Remove-Item Env:RUN_DOCKER_TESTS
 
 ## Deployment links
 
-> **Placeholder.** Nothing is deployed.
+> The backend runs on a free plan and sleeps when idle, so the first request can take about a minute. Opening https://twiggy-genie-api-sb79.onrender.com/health/ready wakes it.
 
 | Service | URL |
 | --- | --- |
-| Web app | To be added |
-| Commerce API | To be added |
-| MCP endpoint (`/mcp`) | To be added |
+| Web app | https://twiggy-genie-web-mauve.vercel.app |
+| Commerce API | https://twiggy-genie-api-sb79.onrender.com |
+| MCP endpoint | https://twiggy-genie-api-sb79.onrender.com/mcp |
+| Evaluation token | `POST` https://twiggy-genie-api-sb79.onrender.com/api/eval/token |
+| Evaluation results | https://twiggy-genie-web-mauve.vercel.app/quality |
 
 ## Test logins
 

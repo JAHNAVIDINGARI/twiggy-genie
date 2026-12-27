@@ -6,7 +6,6 @@
 - Genie has been evaluated with one model, Gemini 3.5 Flash-Lite, in one run of 25 sample requests. The other 15 samples and the 10 extra cases have not been run.
 - The evaluation does not judge wording. In that run Genie once wrote "gluten-free" instead of "no listed gluten", and told users with a soy allergy that Chinese food was unavailable without giving the allergy as the reason.
 - Gemini's free tier allows 15 calls a minute. Above that, chat falls back to a basic search.
-- Nothing is deployed, and CI has never run on GitHub.
 - Voice input has not been tested with a microphone. It works only in browsers with speech recognition, which may send audio to the browser maker.
 
 ## Safety
@@ -21,7 +20,9 @@
 - Payments, restaurants and deliveries are simulated.
 - Delivery time uses straight-line distance at 25 km/h and ignores traffic. Users without coordinates are placed at the city centre.
 - A cart holds dishes from one restaurant.
-- There is no password reset or email verification.
+- Password reset emails need a Brevo account. Until its two settings are added, the site says resets are not available. Delivery was tested with one Gmail address. The emails can land in spam.
+- New accounts do not have to verify their email address.
+- Chats are kept until the user deletes them. Guest chats are never cleaned up automatically. Messages are also sent to the model provider.
 - In a group, only the host can order and pay. Bills are not split.
 - Joining a group shows everyone the combined diet and allergies. Names are not attached to them, but in a group of two they are easy to guess.
 - The meal planner gives each day an equal share of the budget and does not consider nutrition.

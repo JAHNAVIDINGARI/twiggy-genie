@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status: built and working locally.** Not hosted yet.
+> **Status: built and live.** The database is on Neon, the backend on Render and the web app on Vercel.
 
 ## Implemented so far
 

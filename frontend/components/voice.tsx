@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "./icons";
 
 /** Speech to text by the browser. Hidden where the browser does not support it. */
 export function VoiceButton({ onText, disabled }: { onText: (text: string) => void; disabled: boolean }) {
@@ -34,7 +35,7 @@ export function VoiceButton({ onText, disabled }: { onText: (text: string) => vo
   return (
     <div className="flex items-center gap-2 text-sm">
       <button type="button" className="btn-plain" onClick={listen} disabled={disabled} aria-pressed={listening}>
-        {listening ? "Listening… stop" : "Speak"}
+        <Icon name="mic" className="size-4" /> {listening ? "Listening… stop" : "Speak"}
       </button>
       <label>
         <span className="sr-only">Voice language</span>

@@ -14,11 +14,11 @@ Every reply shows how it was made, groups share one cart that suits everyone, an
 
 | Item | Value |
 | --- | --- |
-| Web app | To be added |
-| MCP address | To be added (`https://YOUR-API/mcp`) |
-| Evaluation token | To be added (`https://YOUR-API/api/eval/token`) |
-| Repository | To be added |
-| Evaluation results | To be added (`/quality` on the web app). 25 of 25 sample requests passed with Gemini 3.5 Flash-Lite |
+| Web app | https://twiggy-genie-web-mauve.vercel.app |
+| MCP address | https://twiggy-genie-api-sb79.onrender.com/mcp |
+| Evaluation token | https://twiggy-genie-api-sb79.onrender.com/api/eval/token (`POST`) |
+| Repository | https://github.com/JAHNAVIDINGARI/twiggy-genie |
+| Evaluation results | https://twiggy-genie-web-mauve.vercel.app/quality. 25 of 25 sample requests passed with Gemini 3.5 Flash-Lite |
 
 ## Declaration template
 

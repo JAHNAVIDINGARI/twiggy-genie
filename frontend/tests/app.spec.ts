@@ -25,6 +25,26 @@ test("order by chat, confirm, and follow the delivery", async ({ page }) => {
   await expect(page.getByText(/^search_restaurants\(/)).toBeVisible();
 });
 
+test("delete a chat, after asking", async ({ page }) => {
+  await enter(page);
+  await expect(page.getByRole("button", { name: "Delete chat" })).toHaveCount(0); // Nothing to delete yet.
+  await ask(page, "order a dosa");
+  await expect(page.getByText("Shall I place the order?")).toBeVisible();
+  const past = page.getByLabel("Conversation").getByRole("option", { name: "order a dosa" });
+  await expect(past).toHaveCount(1);
+  await page.getByRole("button", { name: "Delete chat" }).click();
+  await page.getByRole("button", { name: "Keep it" }).click();
+  await expect(page.getByText("Shall I place the order?")).toBeVisible();
+  await page.getByRole("button", { name: "Delete chat" }).click();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
+  await expect(page.getByRole("heading", { name: "What would you like to eat?" })).toBeVisible();
+  await expect(past).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "What would you like to eat?" })).toBeVisible();
+  await expect(past).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Cart (1)" })).toBeVisible(); // The cart is untouched.
+});
+
 test("a large order asks twice", async ({ page }) => {
   await enter(page);
   await ask(page, "order 40 dosa");
@@ -37,7 +57,7 @@ test("a large order asks twice", async ({ page }) => {
 test("search, cart and order without the agent", async ({ page }) => {
   await enter(page);
   await page.getByRole("link", { name: "Search" }).click();
-  await page.getByLabel("Highest price").fill("300");
+  await page.getByLabel("Max price").fill("300");
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("button", { name: /^Add / }).first().click();
   await expect(page.getByRole("link", { name: "Cart (1)" })).toBeVisible();
@@ -50,11 +70,27 @@ test("search, cart and order without the agent", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Cart", exact: true })).toBeVisible();
 });
 
+test("search filters are applied", async ({ page }) => {
+  await enter(page);
+  await page.getByRole("link", { name: "Search" }).click();
+  await page.getByLabel("Cuisine").selectOption("South Indian");
+  await page.getByLabel("Food type").selectOption("veg");
+  await page.getByLabel("Rating").selectOption("4");
+  const answer = page.waitForResponse((r) => r.url().includes("cuisine=South"));
+  await page.getByRole("button", { name: "Search" }).click();
+  const found = await (await answer).json();
+  const dishes = found.restaurants.flatMap((r: { dishes: unknown[] }) => r.dishes);
+  expect(dishes.length).toBeGreaterThan(0);
+  expect(found.restaurants.every((r: { cuisine: string }) => r.cuisine === "South Indian")).toBe(true);
+  expect(dishes.every((d: { veg_type: string; rating: number }) => d.veg_type === "veg" && d.rating >= 4)).toBe(true);
+  await expect(page.getByRole("img", { name: "Vegetarian", exact: true })).toHaveCount(dishes.length);
+});
+
 test("register, set a profile, and see it enforced", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Create an account" }).click();
   await page.getByLabel("Email").fill(`test-${Date.now()}-${Math.random()}@example.com`);
-  await page.getByLabel("Password").fill("correct horse battery");
+  await page.getByLabel("Password", { exact: true }).fill("correct horse battery");
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByRole("link", { name: "Profile" }).click();
   await page.getByLabel("Diet").selectOption("veg");
@@ -70,6 +106,43 @@ test("register, set a profile, and see it enforced", async ({ page }) => {
   await page.getByRole("button", { name: "Full menu" }).first().click();
   await expect(page.getByText(/dishes do not fit your profile/)).toBeVisible();
   await expect(page.getByRole("img", { name: "Non-vegetarian" })).toHaveCount(0);
+});
+
+test("a password can be shown and hidden", async ({ page }) => {
+  await page.goto("/");
+  const password = page.getByLabel("Password", { exact: true });
+  await password.fill("correct horse battery");
+  await expect(password).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(password).toHaveValue("correct horse battery");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(password).toHaveAttribute("type", "password");
+});
+
+test("ask for a password reset link", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Email").fill("asha@example.com");
+  await page.getByRole("button", { name: "Forgot password?" }).click();
+  await expect(page.getByLabel("Email")).toHaveValue("asha@example.com"); // Not typed twice.
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to log in" }).click();
+  await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
+});
+
+test("a wrong reset link is refused", async ({ page }) => {
+  await page.goto("/reset");
+  await expect(page.getByText("This link is not complete")).toBeVisible();
+  await page.goto("/reset#token=wrong");
+  await page.reload(); // Changing only the part after # does not load the page again.
+  await page.getByLabel("New password", { exact: true }).fill("correct horse battery");
+  await page.getByLabel("Repeat password", { exact: true }).fill("something else");
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page.getByText("The two passwords are not the same.")).toBeVisible();
+  await page.getByLabel("Repeat password", { exact: true }).fill("correct horse battery");
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page.getByText(/expired or was already used/)).toBeVisible();
 });
 
 test("the MCP playground calls the real server", async ({ page }) => {
@@ -116,7 +189,7 @@ test("two people fill one cart", async ({ page, browser }) => {
 
 test("the operator can switch off the model and chat still helps", async ({ page }) => {
   await page.goto("/admin");
-  await page.getByLabel("Admin key").fill("browser-tests-admin-key-only");
+  await page.getByLabel("Admin key", { exact: true }).fill("browser-tests-admin-key-only");
   await page.getByRole("button", { name: "Open" }).click();
   const model = page.getByRole("switch", { name: /^The AI model/ });
   await model.click();

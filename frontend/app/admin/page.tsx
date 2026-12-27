@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { PasswordField } from "@/components/password";
 import { API, messageOf } from "@/lib/api";
 
 type Status = {
@@ -50,8 +51,7 @@ export default function Admin() {
       {!status ? (
         <form className="flex items-end gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); call("GET", "status"); }}>
           <div className="flex-1">
-            <label className="label" htmlFor="key">Admin key</label>
-            <input className="field" id="key" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} required />
+            <PasswordField label="Admin key" id="key" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} required />
           </div>
           <button className="btn-main">Open</button>
         </form>

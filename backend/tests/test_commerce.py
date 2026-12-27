@@ -90,6 +90,20 @@ def test_mcp_lists_exactly_the_required_tools(live_url):
     tools = asyncio.run(list_tools())
     assert {tool.name for tool in tools} == TOOLS
     assert all(tool.description and "ctx" not in tool.input_schema["properties"] for tool in tools)
+    assert all(tool.output_schema["properties"] for tool in tools)
+    place = next(tool for tool in tools if tool.name == "place_order")
+    assert set(place.output_schema["required"]) == {"status", "order_id", "total"}
+
+
+@pytest.mark.parametrize("profile", [{"diet": "jain", "allergens": ["dairy"]}, {}])
+def test_every_menu_and_search_matches_its_output_schema(live_url, catalogue, profile):
+    """The server and the client both check results against the schemas."""
+    eater = Eater(live_url, city="Pune", **profile)
+    menus = [r["id"] for r in catalogue["restaurants"].values()][::6]
+    assert all("error" not in eater.call("get_menu", restaurant_id=i) for i in menus)
+    assert eater.call("search_restaurants", limit=20)["restaurants"]
+    assert eater.call("search_restaurants", query="no such dish")["is_alternative"]
+    assert eater.call("view_cart")["items"] == []
 
 
 @pytest.mark.parametrize("header", [{}, {"Authorization": "Bearer wrong"}, {"Authorization": "x"}])

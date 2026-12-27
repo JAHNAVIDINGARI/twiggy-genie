@@ -107,3 +107,15 @@ Known limitations:
 | Tests performed | AI-run: 25 of 25 sample intents passed. 221 backend tests passed and the Docker test was skipped. One failed because it requires PostgreSQL 16 and this computer used version 14. The project's browser tests were not run |
 | Problems found and fixed | Genie chose a dish when several had been offered, repeated searches, and suggested dishes for vague requests. Cases 1, 3 and 4 were used while revising the instructions, before the final run |
 | Known limitations | One run with one model. Intents 26 to 40 and the 10 extra cases have not been run. Nothing is deployed |
+
+## 2026-12-27: Password reset, design, output schemas and live links
+
+| Field | Details |
+| --- | --- |
+| Development phase | Phases 04, 12, 17 to 19, 22 and 25 |
+| AI tool used | Claude Code (Claude Opus 5.6). Genie itself used Gemini 3.5 Flash-Lite |
+| Purpose of assistance | Added password reset by email, buttons to show passwords, a new design, deleting chats, search filters and MCP output schemas. Stopped Genie from repeating its instructions. Added constraint violations and tool calls to the evaluation report. Updated the documentation |
+| Changes reviewed by the developer | Pending: developer to record |
+| Tests performed | AI-run: 233 backend tests passed and the Docker test was skipped. One failed because it requires PostgreSQL 16 and this computer used version 14. The browser tests passed at desktop and phone sizes. One reset email was delivered. The tools were listed and called with MCP Inspector |
+| Problems found and fixed | The tools had no output schemas. Genie once answered with text from its own instructions |
+| Known limitations | Intents 26 to 40 and the 10 extra cases have not been run |

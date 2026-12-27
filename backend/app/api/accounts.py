@@ -2,13 +2,14 @@
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, SecretStr, model_validator
 
 from app.api.dependencies import CurrentUser, SettingsDep, UserId, limit_by_address
 from app.database import SessionDep
+from app.errors import DomainError
 from app.models import User
-from app.services import switches, users
+from app.services import email, switches, users
 
 router = APIRouter(prefix="/api")
 
@@ -18,6 +19,15 @@ ShortText = Annotated[str, Field(min_length=1, max_length=100)]
 
 class Credentials(BaseModel):
     email: Email
+    password: SecretStr = Field(min_length=8, max_length=200)
+
+
+class ForgottenPassword(BaseModel):
+    email: Email
+
+
+class NewPassword(BaseModel):
+    token: SecretStr = Field(max_length=2000)
     password: SecretStr = Field(min_length=8, max_length=200)
 
 
@@ -89,6 +99,47 @@ async def register(body: Credentials, session: SessionDep, settings: SettingsDep
 @router.post("/auth/login", tags=["auth"], dependencies=[Depends(limit_by_address("auth"))])
 async def login(body: Credentials, session: SessionDep, settings: SettingsDep) -> TokenResponse:
     user = await users.login(session, body.email, body.password.get_secret_value())
+    return token_response(user, settings)
+
+
+@router.post(
+    "/auth/forgot-password",
+    status_code=202,
+    tags=["auth"],
+    dependencies=[Depends(limit_by_address("auth"))],
+)
+async def forgot_password(
+    body: ForgottenPassword, session: SessionDep, settings: SettingsDep, tasks: BackgroundTasks
+) -> dict[str, str]:
+    """Email a reset link. The answer is the same whether or not the account exists."""
+    if not settings.email_enabled:
+        message = "Password reset by email is not available yet."
+        raise DomainError("EMAIL_NOT_CONFIGURED", message, 503)
+    await users.limit_resets(session, body.email)
+    token = await users.create_reset_token(session, body.email, settings)
+    if token:
+        minutes = settings.password_reset_ttl_seconds // 60
+        text = (
+            "Someone asked to reset your Twiggy Genie password. To choose a new one, open:\n\n"
+            # After the #, so browsers never send the token to a server or in a Referer header.
+            f"{settings.web_url}/reset#token={token}\n\n"
+            f"The link works once, for {minutes} minutes. If this was not you, ignore this email."
+        )
+        to = body.email.strip().lower()
+        tasks.add_task(email.send, settings, to, "Reset your Twiggy Genie password", text)
+    return {"message": "If this email has an account, a reset link is on its way."}
+
+
+@router.post(
+    "/auth/reset-password", tags=["auth"], dependencies=[Depends(limit_by_address("auth"))]
+)
+async def reset_password(
+    body: NewPassword, session: SessionDep, settings: SettingsDep
+) -> TokenResponse:
+    async with session.begin():
+        user = await users.reset_password(
+            session, body.token.get_secret_value(), body.password.get_secret_value(), settings
+        )
     return token_response(user, settings)
 
 

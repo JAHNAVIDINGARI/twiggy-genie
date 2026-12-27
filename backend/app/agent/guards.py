@@ -58,6 +58,18 @@ _PLACED = re.compile(
 )
 
 
+def _runs(text: str, length: int = 7) -> set[tuple[str, ...]]:
+    """Every run of this many words in a row."""
+    words = re.findall(r"\w+", text.lower())
+    return {tuple(words[i : i + length]) for i in range(len(words) - length + 1)}
+
+
+def repeats_instructions(reply: str, *instructions: str) -> bool:
+    """True if the reply copies part of what the model was told, instead of answering."""
+    copied = _runs(reply)
+    return any(copied & _runs(text) for text in instructions)
+
+
 def _numbers(value: Any) -> Iterable[float]:
     if isinstance(value, dict):
         for item in value.values():

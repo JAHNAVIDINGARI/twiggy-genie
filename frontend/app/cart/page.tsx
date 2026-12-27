@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CartCard, OrderCard } from "@/components/cards";
+import { Icon } from "@/components/icons";
 import { useSession } from "@/components/session";
 import { api, messageOf, money, type Cart, type Order, type Preview } from "@/lib/api";
 
@@ -63,10 +64,14 @@ export default function CartPage() {
       )}
       {!cart?.items.length ? (
         !order && (
-          <p className="text-soft">
-            Your cart is empty. <Link className="text-leaf underline" href="/">Ask Genie</Link> or{" "}
-            <Link className="text-leaf underline" href="/search">search</Link>.
-          </p>
+          <div className="card flex flex-col items-center gap-4 px-4 py-12 text-center">
+            <span className="grid size-14 place-items-center rounded-full bg-mint text-leaf"><Icon name="bag" className="size-7" /></span>
+            <p className="font-medium">Your cart is empty.</p>
+            <p className="flex flex-wrap justify-center gap-2">
+              <Link className="btn-main" href="/">Ask Genie</Link>
+              <Link className="btn-plain" href="/search">Search dishes</Link>
+            </p>
+          </div>
         )
       ) : (
         <>

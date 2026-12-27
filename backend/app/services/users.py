@@ -1,6 +1,7 @@
 """Accounts, login tokens, profiles and rate limits."""
 
 import asyncio
+import hashlib
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -21,6 +22,8 @@ from app.services.money import rupees, to_minor
 from app.services.policy import normalize_allergens, normalize_diet
 
 ISSUER = "twiggy-genie"
+# A different issuer, so a reset link is never accepted as a login, nor a login as a reset link.
+RESET_ISSUER = "twiggy-genie-reset"
 hasher = PasswordHasher()  # Argon2id.
 # Checked when an email is unknown, so the response takes as long as for a real account.
 DUMMY_HASH = hasher.hash("no such user")
@@ -112,6 +115,54 @@ async def logout(session: AsyncSession, user_id: UUID) -> None:
     user.token_version += 1
 
 
+async def create_reset_token(session: AsyncSession, email: str, settings: Settings) -> str | None:
+    """Return a token for a password reset link, or None if no one can reset with this email."""
+    user = await session.scalar(select(User).where(User.email == email.strip().lower()))
+    if user is None or user.password_hash is None:
+        return None
+    claims = {
+        "iss": RESET_ISSUER,
+        "sub": str(user.id),
+        # Resetting increases the version, so each link works once.
+        "ver": user.token_version,
+        "exp": datetime.now(UTC) + timedelta(seconds=settings.password_reset_ttl_seconds),
+    }
+    return jwt.encode(claims, settings.auth_token_secret.get_secret_value(), algorithm="HS256")
+
+
+async def reset_password(
+    session: AsyncSession, token: str, password: str, settings: Settings
+) -> User:
+    """Set a new password and log out everywhere else."""
+    invalid = DomainError(
+        "INVALID_RESET_LINK", "This link has expired or was already used. Ask for a new one.", 400
+    )
+    try:
+        claims = jwt.decode(
+            token,
+            settings.auth_token_secret.get_secret_value(),
+            algorithms=["HS256"],
+            issuer=RESET_ISSUER,
+            options={"require": ["exp", "sub", "iss"]},
+        )
+        user_id = UUID(claims["sub"])
+    except (jwt.InvalidTokenError, ValueError):
+        raise invalid from None
+    password_hash = await asyncio.to_thread(hasher.hash, password)
+    user = await session.get(User, user_id, with_for_update=True)
+    if user is None or claims.get("ver") != user.token_version:
+        raise invalid
+    user.password_hash = password_hash
+    user.token_version += 1
+    return user
+
+
+async def limit_resets(session: AsyncSession, email: str) -> None:
+    """Protect an inbox from floods. Counts unknown emails too, so it reveals nothing."""
+    digest = hashlib.sha256(email.strip().lower().encode()).hexdigest()
+    await check_rate_limit(session, f"reset:{digest}", 3, "hour")
+
+
 async def find_city(session: AsyncSession, name: str) -> City:
     query = select(City).where(
         City.normalized_name == " ".join(name.lower().split()), City.is_active
@@ -178,9 +229,11 @@ async def describe_profile(session: AsyncSession, user: User) -> dict[str, Any]:
     }
 
 
-async def check_rate_limit(session: AsyncSession, bucket: str, limit: int) -> None:
-    """Count this request in the current minute. Commits, so refused requests count too."""
-    window = func.date_trunc("minute", func.clock_timestamp())
+async def check_rate_limit(
+    session: AsyncSession, bucket: str, limit: int, period: str = "minute"
+) -> None:
+    """Count this request in the current minute or hour. Commits, so refused ones count too."""
+    window = func.date_trunc(period, func.clock_timestamp())
     query = insert(RateLimit).values(bucket=bucket[:200], window_start=window, count=1)
     same_window = RateLimit.window_start == query.excluded.window_start
     query = query.on_conflict_do_update(
@@ -193,6 +246,7 @@ async def check_rate_limit(session: AsyncSession, bucket: str, limit: int) -> No
     count = await session.scalar(query)
     await session.commit()
     if count > limit:
-        error = DomainError("RATE_LIMITED", "Too many requests. Try again in a minute.", 429)
-        error.headers = {"Retry-After": "60"}
+        wait = "an hour" if period == "hour" else "a minute"
+        error = DomainError("RATE_LIMITED", f"Too many requests. Try again in {wait}.", 429)
+        error.headers = {"Retry-After": "3600" if period == "hour" else "60"}
         raise error
