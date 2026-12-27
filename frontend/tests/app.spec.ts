@@ -25,6 +25,37 @@ test("order by chat, confirm, and follow the delivery", async ({ page }) => {
   await expect(page.getByText(/^search_restaurants\(/)).toBeVisible();
 });
 
+test("speak a message and send it with Enter", async ({ page }) => {
+  await page.addInitScript(() => {
+    // Like Chrome, it still listens for a moment after the words have arrived.
+    class Recognition {
+      onresult?: (event: object) => void;
+      onerror?: (event: object) => void;
+      onend?: () => void;
+      start() {
+        setTimeout(() => this.onresult?.({ results: [[{ transcript: "order a dosa" }]] }), 100);
+      }
+      stop() {
+        this.onend?.();
+      }
+      abort() {
+        this.onerror?.({ error: "aborted" });
+        this.onend?.();
+      }
+    }
+    Object.assign(window, { SpeechRecognition: Recognition, webkitSpeechRecognition: Recognition });
+  });
+  await enter(page);
+  await page.getByRole("button", { name: "Speak" }).click();
+  await expect(page.getByLabel("Message to Genie")).toHaveValue("order a dosa");
+  await expect(page.getByRole("button", { name: "Listening" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Shall I place the order?")).toBeVisible();
+  await expect(page.getByLabel("Message to Genie")).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled();
+  await expect(page.getByText("I did not catch that.")).toHaveCount(0);
+});
+
 test("delete a chat, after asking", async ({ page }) => {
   await enter(page);
   await expect(page.getByRole("button", { name: "Delete chat" })).toHaveCount(0); // Nothing to delete yet.

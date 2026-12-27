@@ -42,6 +42,7 @@ export default function Genie() {
   const [deleting, setDeleting] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const question = useRef<HTMLParagraphElement>(null);
+  const box = useRef<HTMLInputElement>(null);
   const busy = progress !== null;
   const lastQuestion = messages.findLastIndex((m) => m.role === "user");
 
@@ -143,6 +144,11 @@ export default function Genie() {
     send(text);
   }
 
+  function hear(words: string) {
+    setText(words);
+    box.current?.focus(); // Otherwise Enter would press the microphone button instead of sending.
+  }
+
   return (
     <div className="mx-auto flex h-full max-w-3xl flex-col px-4">
       <div className="flex items-center justify-between gap-3 py-3 text-sm">
@@ -231,13 +237,13 @@ export default function Genie() {
           <label className="flex-1">
             <span className="sr-only">Message to Genie</span>
             <input
-              className="field min-h-12 text-base" value={text} maxLength={1000}
+              ref={box} className="field min-h-12 text-base" value={text} maxLength={1000}
               onChange={(e) => setText(e.target.value)} placeholder="Paneer biryani under 300, no nuts"
             />
           </label>
           <button className="btn-main min-h-12" disabled={busy || !text.trim()}>Send <Icon name="arrow" className="size-4" /></button>
         </div>
-        <VoiceButton onText={setText} disabled={busy} />
+        <VoiceButton onText={hear} disabled={busy} />
       </form>
     </div>
   );

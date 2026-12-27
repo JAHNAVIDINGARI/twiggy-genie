@@ -15,6 +15,10 @@ export function VoiceButton({ onText, disabled }: { onText: (text: string) => vo
     setSupported("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
     return () => recognizer.current?.abort();
   }, []);
+  useEffect(() => {
+    // Once a message is sent, late words must not fill the box again.
+    if (disabled) recognizer.current?.abort();
+  }, [disabled]);
   if (!supported) return null;
 
   function listen() {
@@ -24,8 +28,10 @@ export function VoiceButton({ onText, disabled }: { onText: (text: string) => vo
     recognizer.current = recognition;
     recognition.lang = language;
     recognition.onresult = (event: any) => onText(event.results[0][0].transcript);
-    recognition.onerror = (event: any) =>
+    recognition.onerror = (event: any) => {
+      if (event.error === "aborted") return;
       setError(event.error === "not-allowed" ? "Allow the microphone to use voice." : "I did not catch that.");
+    };
     recognition.onend = () => setListening(false);
     setError("");
     setListening(true);
