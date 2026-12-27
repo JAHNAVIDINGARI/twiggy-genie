@@ -219,6 +219,16 @@ def test_basic_search_when_the_model_is_down(live_url, model):
     assert all("peanut" not in d["allergens"] for d in dishes)
 
 
+def test_basic_search_understands_hindi_limits(live_url, model):
+    user = Chatter(live_url, diet="veg", city="Hyderabad")  # The allergy is only in the message.
+    model.answers = [LLMUnavailable("HTTP 429")]
+    text = "mujhe kuch teekha veg khana chahiye 250 ke andar, moongphali nahi chahiye"
+    found = user.say(text)["cards"]["dishes"]
+    dishes = [d for r in found["restaurants"] for d in r["dishes"]]
+    assert dishes and all(d["price"] <= 250 for d in dishes)
+    assert all("peanut" not in d["allergens"] for d in dishes)
+
+
 def test_conversations_are_remembered_and_private(live_url, model):
     user, other = Chatter(live_url, diet="veg", city="Pune"), Chatter(live_url, city="Pune")
     model.answers = [[("search_restaurants", {"query": "dosa"})], "Try one of these."]

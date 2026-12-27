@@ -71,6 +71,8 @@ _PATTERNS = (
     re.compile(rf"\ballergy to\s+{_LIST}"),
     re.compile(r"\b((?:tree[ _-])?\w+)[ -]free\b"),
     re.compile(r"\b((?:tree[ _-])?\w+)\s+(?:se\s+)?allergy\b"),
+    # "Moongphali nahi chahiye": Hindi puts the "no" after the food.
+    re.compile(rf"\b{_LIST}\s+(?:nahi|nahin|mat)\b"),
 )
 
 
@@ -146,7 +148,16 @@ _STOP = set(
     "minute min mins that arrives arrive please can could would like food dish dishes meal dinner "
     "lunch breakfast nice good light am is it make one two three four people person vegetarian "
     "veg allergic allergy free hot spicy mild find show suggest hungry very hi hello hey whatever "
-    "they recommend".split()
+    "they recommend place immediately now do ask confirm "
+    "mujhe kuch khana chahiye ke ki ka se andar kam tak neeche nahi nahin mat bina aur hai teekha "
+    "rupaye".split()
+)
+_LIMITS = (
+    re.compile(
+        r"(?:under|below|within|max|upto|up to|less than)\s*(?:₹|rs\.?)?\s*(\d+)(?!\d|\s*min)"
+    ),
+    # "250 ke andar": Hindi puts the "under" after the amount.
+    re.compile(r"(\d+)\s*(?:rs\.?|rupees|rupaye)?\s*(?:ke andar|ke neeche|se neeche|se kam|tak)\b"),
 )
 
 
@@ -154,8 +165,7 @@ def basic_filters(message: str) -> dict[str, Any]:
     """Search filters for a message, used only when the model is unavailable."""
     text = message.lower()
     filters: dict[str, Any] = {}
-    price = r"(?:under|below|within|max|upto|up to|less than)\s*(?:₹|rs\.?)?\s*(\d+)(?!\s*min)"
-    if match := re.search(price, text):
+    if match := next(filter(None, (limit.search(text) for limit in _LIMITS)), None):
         filters["max_price"] = int(match[1])
     if match := re.search(r"(\d+)\s*min", text):
         filters["max_eta_minutes"] = int(match[1])
