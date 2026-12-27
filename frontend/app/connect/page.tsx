@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useToast } from "@/components/toast";
 import { API, messageOf, savedToken } from "@/lib/api";
 
 const EXAMPLES: Record<string, string> = {
@@ -22,7 +23,7 @@ export default function Connect() {
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const toast = useToast();
 
   async function call() {
     setBusy(true);
@@ -60,8 +61,8 @@ export default function Connect() {
         <dd><code>Authorization: Bearer YOUR_TOKEN</code></dd>
         <dt className="font-medium">Your token</dt>
         <dd>
-          <button className="btn-plain" onClick={() => navigator.clipboard.writeText(savedToken() ?? "").then(() => setCopied(true))}>
-            {copied ? "Copied" : "Copy token"}
+          <button className="btn-plain" onClick={() => navigator.clipboard.writeText(savedToken() ?? "").then(() => toast("Token copied."))}>
+            Copy token
           </button>
           <p className="mt-1 text-soft">Anyone with this token can order as you. It stops working when it expires.</p>
         </dd>

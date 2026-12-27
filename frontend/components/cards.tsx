@@ -7,6 +7,7 @@ import {
 } from "@/lib/api";
 import { Icon } from "./icons";
 import { useSession } from "./session";
+import { useToast } from "./toast";
 
 /** The square-and-dot mark used on Indian food packaging. */
 export function VegMark({ type }: { type: Dish["veg_type"] }) {
@@ -28,6 +29,7 @@ const words = (code: string) => code.replaceAll("_", " ").toLowerCase();
 /** onAdd replaces adding to the user's own cart, for example in a group. */
 export function DishRow({ dish, onAdd }: { dish: Dish; onAdd?: (dish: Dish) => Promise<void> }) {
   const { setCart } = useSession();
+  const toast = useToast();
   const [state, setState] = useState("");
   const [error, setError] = useState("");
 
@@ -38,6 +40,7 @@ export function DishRow({ dish, onAdd }: { dish: Dish; onAdd?: (dish: Dish) => P
       if (onAdd) await onAdd(dish);
       else setCart(await api<Cart>("POST", "/api/cart/items", { dish_id: dish.dish_id }));
       setState("Added");
+      toast(`${dish.name} added to ${onAdd ? "the group cart" : "your cart"}.`);
     } catch (e) {
       setError(messageOf(e));
       setState("");
@@ -143,6 +146,7 @@ const isFinal = (status: string) => status === "DELIVERED" || status === "CANCEL
 
 /** An order that keeps itself up to date while it is on its way. */
 export function OrderCard({ initial }: { initial: Order }) {
+  const toast = useToast();
   const [order, setOrder] = useState(initial);
   const [error, setError] = useState("");
   const [asking, setAsking] = useState(false);
@@ -170,6 +174,7 @@ export function OrderCard({ initial }: { initial: Order }) {
     setAsking(false);
     try {
       setOrder(await api<Order>("POST", `/api/orders/${order.order_id}/cancel`));
+      toast("Order cancelled.");
     } catch (e) {
       setError(messageOf(e));
     }

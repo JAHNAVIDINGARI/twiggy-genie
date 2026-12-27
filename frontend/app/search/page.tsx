@@ -62,7 +62,7 @@ export default function Search() {
         <div className="sm:col-span-2">
           <label className="label" htmlFor="diet">Food type</label>
           <select className="field" id="diet" name="diet">
-            <option value="">All that suits me</option>
+            <option value="">Any</option>
             <option value="veg">Vegetarian</option>
             <option value="jain">Jain</option>
           </select>
@@ -82,7 +82,7 @@ export default function Search() {
           <label className="label" htmlFor="max_eta_minutes">Within (min)</label>
           <input className="field" id="max_eta_minutes" name="max_eta_minutes" type="number" min={1} />
         </div>
-        <button className="btn-main" disabled={busy}><Icon name="search" className="size-4" /> Search</button>
+        <button className="btn-main col-span-2 sm:col-span-1" disabled={busy}><Icon name="search" className="size-4" /> Search</button>
       </form>
       {error && <p role="alert" className="rounded-lg bg-blush p-3 text-sm text-chilli">{error}</p>}
       {menu ? (

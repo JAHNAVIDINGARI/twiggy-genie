@@ -22,7 +22,7 @@ Last updated: 2026-12-27. Read this first when resuming work.
 | 20: Reliability controls | Built and tested: rate limits, circuit breaker, basic search when the model is down, and off switches that work without a restart |
 | 21: Observability | Built. Metrics, the Grafana dashboard and trace export were each checked locally |
 | 22: Evaluations | Runner, 10 extra cases and results page built. Sample intents 1 to 25: 25 of 25 passed with Gemini 3.5 Flash-Lite. Intents 26 to 40 and the extra cases have not been run |
-| 23: Quality and security | 235 backend tests, 30 browser test runs, load test, linting and dependency audits. No independent security review |
+| 23: Quality and security | 237 backend tests, 32 browser test runs, load test, linting and dependency audits. No independent security review |
 | 24: Bonus features | Built: live steps, live tracking, voice (not tried with a microphone), preferences, group ordering, weather, meal planner, safety passport, reasons, alternatives, MCP playground, order trust record, evaluation page, working without the model. Hinglish and time of day depend on the model |
 | 25: Deployment | Live on Neon, Render and Vercel, on free plans. CI passes |
 | 26: Live checks | Passed on 27 December 2026, also after the second deployment. Repeat after each Manual Deploy on Render |

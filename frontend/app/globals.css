@@ -43,6 +43,17 @@ button:not(:disabled) {
     /* 16px text on phones, or iPhones zoom in when the field is tapped. */
     @apply block min-h-11 w-full rounded-lg border border-line bg-card px-3 text-base transition-colors hover:border-soft focus:border-leaf sm:text-sm;
   }
+  /* Our own arrow, because the browser's sits against the edge. */
+  select.field {
+    @apply cursor-pointer appearance-none truncate pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d6b64' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1.125rem;
+  }
+  select.field:disabled {
+    @apply cursor-default opacity-50;
+  }
   .field-icon {
     @apply pointer-events-none absolute inset-y-0 left-3 my-auto size-5 text-soft;
   }
@@ -57,5 +68,54 @@ button:not(:disabled) {
   }
   .label {
     @apply mb-1 block text-sm font-medium;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toast-in 0.2s ease-out;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+/* Newer browsers can also style the open list. Others show their own. */
+@supports (appearance: base-select) {
+  select.field,
+  select.field::picker(select) {
+    appearance: base-select;
+  }
+  select.field {
+    align-content: center;
+    /* Long text stops before the arrow. */
+    overflow: clip;
+    overflow-clip-margin: content-box;
+  }
+  select.field::picker-icon {
+    display: none;
+  }
+  select.field::picker(select) {
+    @apply rounded-xl border border-line bg-card p-1 text-ink shadow-lg;
+    margin-block: 0.25rem;
+    max-width: min(24rem, 90vw);
+    max-height: 18rem;
+  }
+  select.field option {
+    @apply min-h-10 rounded-lg px-3 py-2 text-sm whitespace-normal;
+  }
+  select.field option:hover,
+  select.field option:focus-visible {
+    @apply bg-mint outline-none;
+  }
+  select.field option:checked {
+    @apply font-semibold text-leaf;
+  }
+  select.field option::checkmark {
+    order: 1;
+    margin-left: auto;
   }
 }

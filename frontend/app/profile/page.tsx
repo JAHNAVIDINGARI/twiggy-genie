@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { Icon } from "@/components/icons";
+import { PasswordField } from "@/components/password";
 import { useSession } from "@/components/session";
-import { api, messageOf, type Profile } from "@/lib/api";
+import { useToast } from "@/components/toast";
+import { api, messageOf, saveToken, type Profile } from "@/lib/api";
 
 const DIETS = [["veg", "Vegetarian"], ["jain", "Jain"], ["eggetarian", "Vegetarian and egg"], ["nonveg", "Everything"]];
 const ALLERGENS = [
@@ -11,10 +14,54 @@ const ALLERGENS = [
 ];
 const list = (value: FormDataEntryValue | null) => String(value ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 
+function ChangePassword() {
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    if (form.get("new") !== form.get("repeat")) return setError("The two new passwords are not the same.");
+    setBusy(true);
+    setError("");
+    try {
+      const body = { current_password: form.get("current"), new_password: form.get("new") };
+      saveToken((await api<{ token: string }>("POST", "/api/auth/change-password", body)).token);
+      setOpen(false);
+      toast("Password changed. Your other devices are logged out.");
+    } catch (e) {
+      setError(messageOf(e));
+    }
+    setBusy(false);
+  }
+
+  if (!open)
+    return (
+      <button type="button" className="btn-plain" onClick={() => { setOpen(true); setError(""); }}>
+        <Icon name="lock" className="size-4" /> Change password
+      </button>
+    );
+  return (
+    <form onSubmit={submit} className="space-y-4 border-t border-line pt-4">
+      <PasswordField label="Current password" id="current" name="current" autoComplete="current-password" required />
+      <PasswordField label="New password" id="new" name="new" autoComplete="new-password" minLength={8} maxLength={200}
+        hint="At least 8 characters. This logs you out on your other devices." required />
+      <PasswordField label="Repeat new password" id="repeat" name="repeat" autoComplete="new-password" required />
+      {error && <p role="alert" className="notice-error">{error}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button className="btn-main" disabled={busy}>{busy ? "Saving…" : "Save new password"}</button>
+        <button type="button" className="btn-plain" disabled={busy} onClick={() => setOpen(false)}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
 export default function ProfilePage() {
   const { profile, setProfile, refreshCart, signOut } = useSession();
   const [cities, setCities] = useState<{ name: string }[] | null>(null);
-  const [message, setMessage] = useState("");
+  const toast = useToast();
   const [error, setError] = useState("");
   useEffect(() => {
     api<{ name: string }[]>("GET", "/api/cities").then(setCities).catch((e) => setError(messageOf(e)));
@@ -27,7 +74,6 @@ export default function ProfilePage() {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    setMessage("");
     setError("");
     try {
       setProfile(
@@ -43,7 +89,7 @@ export default function ProfilePage() {
         }),
       );
       await refreshCart();
-      setMessage("Saved. Genie will use this from now on.");
+      toast("Saved. Genie will use this from now on.");
     } catch (e) {
       setError(messageOf(e));
     }
@@ -53,6 +99,16 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-2xl px-4 py-6">
       <h1 className="text-2xl font-bold">Profile</h1>
       <p className="mt-1 text-sm text-soft">Diet and allergies are always enforced. Genie cannot override them.</p>
+      <section aria-label="Account" className="card mt-5 space-y-4 p-4 sm:p-6">
+        <div className="flex items-center gap-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mint text-leaf"><Icon name="person" /></span>
+          <div className="min-w-0">
+            <p className="text-sm text-soft">{profile.is_evaluation ? "Guest" : "Email"}</p>
+            <p className="font-medium break-all">{profile.is_evaluation ? "You are trying Twiggy without an account" : profile.email}</p>
+          </div>
+        </div>
+        {!profile.is_evaluation && <ChangePassword />}
+      </section>
       <form onSubmit={save} className="card mt-5 space-y-6 p-4 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -110,7 +166,6 @@ export default function ProfilePage() {
           </div>
         </div>
         {error && <p role="alert" className="text-sm text-chilli">{error}</p>}
-        <p role="status" className="text-sm text-leaf">{message}</p>
         <button className="btn-main">Save profile</button>
         <button type="button" className="btn-plain ml-2" onClick={signOut}>Log out</button>
       </form>

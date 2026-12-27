@@ -145,3 +145,37 @@ async def test_message_to_the_email_service(monkeypatch, caplog):
     assert b'"asha@example.com"' in requests[0].content
     assert "Email was refused" in caplog.text
     assert "secret-key" not in caplog.text and "asha@example.com" not in caplog.text
+
+
+@integration
+def test_changing_the_password_needs_the_current_one(post, live_url):
+    address, login = new_account(post)
+    url = f"{live_url}/api/auth/change-password"
+    headers = {"Authorization": f"Bearer {login}"}
+
+    def change(current, new, headers=headers):
+        body = {"current_password": current, "new_password": new}
+        return httpx2.post(url, json=body, headers=headers)
+
+    assert change("old password", "new password", {}).status_code == 401
+    wrong = change("a wrong guess", "new password")
+    assert (wrong.status_code, wrong.json()["error"]["code"]) == (400, "WRONG_PASSWORD")
+    assert change("old password", "short").status_code == 422
+    done = change("old password", "new password")
+    assert done.status_code == 200
+    assert post("login", email=address, password="old password").status_code == 401
+    assert post("login", email=address, password="new password").status_code == 200
+    for token, status in ((login, 401), (done.json()["token"], 200)):
+        me = httpx2.get(f"{live_url}/api/me", headers={"Authorization": f"Bearer {token}"})
+        assert me.status_code == status
+
+    guest = httpx2.post(f"{live_url}/api/eval/token").json()["token"]
+    refused = change("anything", "new password", {"Authorization": f"Bearer {guest}"})
+    assert refused.json()["error"]["code"] == "NO_PASSWORD"
+
+
+@integration
+def test_new_accounts_start_with_a_budget(post, live_url):
+    _, login = new_account(post)
+    me = httpx2.get(f"{live_url}/api/me", headers={"Authorization": f"Bearer {login}"})
+    assert me.json()["budget"] == 500
