@@ -20,11 +20,17 @@ Every reply shows how it was made, groups share one cart that suits everyone, an
 | Repository | https://github.com/JAHNAVIDINGARI/twiggy-genie |
 | Evaluation results | https://twiggy-genie-web-mauve.vercel.app/quality. 23 of 25 sample requests passed with Gemini 3.5 Flash-Lite |
 
-## Declaration template
+## Declaration
 
-Written for the developer to complete. Remove anything that is not true.
+Filled in from the repository's history. Read it before submitting, and correct anything that is not true.
 
-> KALKIVENKATESH2000 helped with this project, and their commits are in the repository history. The project was started on [date]. I used Claude Code (Claude Opus 5.6) to write a large part of the code, tests and documents. AI_USAGE_LOG.md records this. I personally reviewed [files or parts], changed [what], and tested [what]. The restaurant data was supplied by the organizer. Payments and deliveries are simulated. Known limitations are listed in docs/KNOWN_LIMITATIONS.md.
+> The first commit of this project is from 26 December 2026. The GitHub repository was created again on 27 December, with its full history.
+>
+> KALKIVENKATESH2000 helped with this project. Their commits, all from 27 December, cover the first evaluation with Gemini, hosting settings, password reset, a new design, account settings, clearer MCP refusals, and fixes to quantities, vague messages and voice input. Commits made on their computer after 10 PM that day carry my name, because Git there was set to use it.
+>
+> Claude Code (Claude Opus 5.6) wrote a large part of the code, tests and documents, and ran most of the tests. AI_USAGE_LOG.md records this. The restaurant data was supplied by the organizer. Payments and deliveries are simulated. Known limitations are listed in docs/KNOWN_LIMITATIONS.md.
+
+Add what you did yourself, if it is true: "I personally reviewed …, changed … and tested …". The usage log still marks every developer review as pending, so update it to match.
 
 ## Before submitting
 
