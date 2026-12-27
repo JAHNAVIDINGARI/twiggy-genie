@@ -48,7 +48,10 @@ Action = Callable[[AsyncSession, UUID], Awaitable[dict[str, Any]]]
 
 def _result(data: dict[str, Any], is_error: bool = False) -> CallToolResult:
     content = [TextContent(type="text", text=json.dumps(data, ensure_ascii=False))]
-    return CallToolResult(content=content, structured_content=data, is_error=is_error)
+    # Some clients check structured content against the output schema even for errors, and then
+    # hide the reason. So a refusal is sent as text only.
+    structured = None if is_error else data
+    return CallToolResult(content=content, structured_content=structured, is_error=is_error)
 
 
 def create_mcp_server(app: FastAPI) -> MCPServer:

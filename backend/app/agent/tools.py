@@ -16,6 +16,17 @@ from app.agent.llm import Tool
 SAFE_TO_REPEAT = {"place_order"}
 
 
+def read_error(text: str) -> dict[str, Any]:
+    """Our refusals are JSON in the text. Anything else comes from the protocol itself."""
+    try:
+        data = json.loads(text)
+        if isinstance(data["error"]["message"], str):
+            return data
+    except (ValueError, KeyError, TypeError):
+        pass
+    return {"error": {"code": "INVALID_CALL", "message": text[:500]}}
+
+
 class ToolBox:
     def __init__(self, client: Client, tools: list[Any], timeout: float, retries: int) -> None:
         self.client = client
@@ -44,8 +55,7 @@ class ToolBox:
                 continue
             data = result.structured_content
             if data is None:
-                text = " ".join(getattr(c, "text", "") for c in result.content)
-                data = {"error": {"code": "INVALID_CALL", "message": text[:500]}}
+                data = read_error(" ".join(getattr(c, "text", "") for c in result.content))
             return data, bool(result.is_error)
         message = "The tool did not answer."
         if not can_repeat:

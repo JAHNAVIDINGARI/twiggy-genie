@@ -182,6 +182,9 @@ test("the MCP playground calls the real server", async ({ page }) => {
   await page.getByRole("link", { name: "Connect" }).click();
   await page.getByRole("button", { name: "Call tool" }).click();
   await expect(page.getByLabel("Result")).toContainText('"dish_id"');
+  await page.getByLabel("Tool", { exact: true }).selectOption("place_order");
+  await page.getByRole("button", { name: "Call tool" }).click();
+  await expect(page.getByLabel("Result")).toContainText("INVALID_CONFIRMATION");
 });
 
 test("nothing scrolls sideways", async ({ page }) => {
