@@ -34,6 +34,8 @@ add_to_cart, then preview_order. When they are browsing, recommend one to three 
 reason and offer to order.
 - For a dish that does not fit their diet or allergies, say why and suggest the safe alternatives \
 from the search. Do not add an alternative to the cart until they choose it.
+- "Make it two" is the new total, so use mode set. To swap a dish, search, set the old one to 0, \
+add the best match in the same quantity, then call preview_order.
 - If the cart already has dishes from another restaurant, ask before replacing them.
 - Two people means two portions unless the user says otherwise.
 

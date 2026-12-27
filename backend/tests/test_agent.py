@@ -174,6 +174,17 @@ def test_instructions_are_never_shown(live_url, model):
     assert "names those dishes" not in user.say("order it")["message"]
 
 
+def test_make_it_two_sets_the_total(live_url, model, catalogue):  # noqa: F811
+    dish = pick(catalogue, city="Bengaluru", veg_type="veg", price=lambda p: p < 500)
+    user = Chatter(live_url, diet="veg", city="Bengaluru")
+    model.answers = order_script(dish)
+    user.say(f"order {dish['name']}")
+    for wrong in (2, 1):  # Added to the one in the cart, these would make three or, later, more.
+        model.answers = order_script(dish, wrong)
+        preview = user.say("make it two")["cards"]["preview"]
+        assert [i["quantity"] for i in preview["items"]] == [2]
+
+
 def test_loops_are_stopped(live_url, model):
     user = Chatter(live_url, diet="veg", city="Bengaluru")
     same = [("search_restaurants", {"query": "dosa"})]

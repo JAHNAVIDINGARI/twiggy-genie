@@ -18,7 +18,7 @@ from uuid import uuid4
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
-from app.agent.guards import basic_filters, find_unsupported, repeats_instructions
+from app.agent.guards import basic_filters, find_unsupported, repeats_instructions, total_quantity
 from app.agent.llm import LLMGateway, LLMUnavailable, Message, ToolCall, ToolResult
 from app.agent.prompt import FIX, LIMIT_REACHED, SYSTEM
 from app.agent.tools import ToolBox, as_text
@@ -214,6 +214,9 @@ async def use_tools(state: TurnState, runtime: Runtime[TurnContext]) -> dict[str
             given = arguments.get("exclude_allergens")
             given = given if isinstance(given, list) else []
             arguments["exclude_allergens"] = sorted({*map(str, given), *context.allergens})
+        total = total_quantity(context.user_message)
+        if total and call.name == "add_to_cart" and arguments.get("quantity") != 0:
+            arguments |= {"quantity": total, "mode": "set"}
         signature = call.name + as_text(dict(sorted(arguments.items())))
         if call.name not in known:
             return {"error": {"code": "UNKNOWN_TOOL", "message": "There is no such tool."}}, True

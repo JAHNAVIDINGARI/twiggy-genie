@@ -24,6 +24,28 @@ def is_agreement(message: str) -> bool:
     return any(w in AGREE for w in words) and all(w in AGREE | FILLER for w in words)
 
 
+_NUMBERS = dict(
+    zip("one two three four five six seven eight nine ten".split(), range(1, 11), strict=True)
+)
+_HINDI = dict(zip("ek do teen char chaar paanch panch".split(), (1, 2, 3, 4, 4, 5, 5), strict=True))
+_MAKE_IT = re.compile(
+    r"(?:(?:ok|okay|yes|please|actually|no) )*(?:make|change) (?:it|that|this|them)(?: to)? (\w+)"
+    r"(?: (?:portions?|plates?|pieces?|servings?|of (?:them|those|these|it)))?"
+    r"(?: (?:please|instead))*"
+)
+_KAR_DO = re.compile(r"(?:(?:ise|isko|usko|please) )*(\w+)(?: (?:plate|portion))? kar do")
+
+
+def total_quantity(message: str) -> int | None:
+    """The new total in "make it two". Models sometimes add two to the one already there."""
+    text = " ".join(re.sub(r"[^\w\s]", " ", message.lower()).split())
+    if match := _MAKE_IT.fullmatch(text) or _KAR_DO.fullmatch(text):
+        word = match[1]
+        number = int(word) if word.isdecimal() else (_NUMBERS | _HINDI).get(word, 0)
+        return number if 1 <= number <= 50 else None
+    return None
+
+
 _CODES = "peanut tree_nut dairy gluten egg soy shellfish fish sesame mustard".split()
 # "No paneer" is usually about taste, so these two are left to the model.
 _KNOWN = (set(ALLERGEN_NAMES) | set(_CODES) | {"tree"}) - {"paneer", "cheese"}
@@ -50,7 +72,10 @@ def mentioned_allergens(message: str) -> list[str]:
     return sorted(normalize_allergens(found))
 
 
-_AMOUNT = re.compile(r"(?:₹|\brs\.?|\binr)\s*(\d[\d,]*(?:\.\d+)?)", re.IGNORECASE)
+_AMOUNT = re.compile(
+    r"(?:₹|\brs\.?|\binr)\s*(\d[\d,]*(?:\.\d+)?)|\b(\d[\d,]*(?:\.\d+)?)\s*(?:inr|rs|rupees)\b",
+    re.IGNORECASE,
+)
 _DISH_ID = re.compile(r"\b[DR]\d{3,4}\b")
 _PLACED = re.compile(
     r"\border (?:has been|is|was) (?:placed|confirmed)|\b(?:placed|confirmed) (?:your|the) order",
@@ -87,10 +112,12 @@ def find_unsupported(reply: str, results: list[dict[str, Any]], known_text: str)
     amounts = {n for r in results for n in _numbers(r)}
     amounts |= {float(n.replace(",", "")) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", evidence)}
     problems = []
-    for text in _AMOUNT.findall(reply):
+    # With an order preview, the total is known, so nothing needs to be multiplied.
+    most = 1 if any("requires_second_confirmation" in r for r in results) else 10
+    for text in (before or after for before, after in _AMOUNT.findall(reply)):
         amount = float(text.replace(",", ""))
         # "Two would be ₹500" is fine when one costs ₹250.
-        if not any(amount / n in amounts for n in range(1, 11)):
+        if not any(amount / n in amounts for n in range(1, most + 1)):
             problems.append(f"the amount ₹{text}")
     problems += [f"the ID {i}" for i in _DISH_ID.findall(reply) if i not in evidence]
     if _PLACED.search(reply) and '"order_id": "' not in evidence:

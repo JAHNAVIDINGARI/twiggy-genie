@@ -69,6 +69,33 @@ def test_unsupported_facts_are_found():
     assert check("Shall I get your order placed?", results, "") == []
 
 
+@pytest.mark.parametrize(
+    "text, total",
+    [
+        ("make it two", 2),
+        ("Make it 3 please!", 3),
+        ("ok, change that to four plates", 4),
+        ("isko do kar do", 2),
+        ("2 kar do", 2),
+        ("make it two and add a coke", None),
+        ("make it spicy", None),
+        ("make it 300", None),
+        ("order kar do", None),
+        ("add two more", None),
+    ],
+)
+def test_new_totals_are_recognised(text, total):
+    assert guards.total_quantity(text) == total
+
+
+def test_a_wrong_total_is_found_when_there_is_a_preview():
+    line = {"unit_price": 272, "quantity": 3, "line_total": 816}
+    preview = {"items": [line], "total": 816, "requires_second_confirmation": False}
+    check = guards.find_unsupported
+    assert check("2 portions come to 544 INR.", [preview], "") == ["the amount ₹544"]
+    assert check("3 at ₹272 each come to 816 rupees.", [preview], "") == []
+
+
 def test_copied_instructions_are_found():
     copied = 'Sure! After you offer several dishes, "order it" or "yes" does not say which.'
     assert guards.repeats_instructions(copied, SYSTEM)
