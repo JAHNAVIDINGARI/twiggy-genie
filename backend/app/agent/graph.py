@@ -18,7 +18,13 @@ from uuid import uuid4
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
-from app.agent.guards import basic_filters, find_unsupported, repeats_instructions, total_quantity
+from app.agent.guards import (
+    basic_filters,
+    find_unsupported,
+    is_vague,
+    repeats_instructions,
+    total_quantity,
+)
 from app.agent.llm import LLMGateway, LLMUnavailable, Message, ToolCall, ToolResult
 from app.agent.prompt import FIX, LIMIT_REACHED, SYSTEM
 from app.agent.tools import ToolBox, as_text
@@ -171,6 +177,8 @@ async def think(state: TurnState, runtime: Runtime[TurnContext]) -> dict[str, An
     # place_order is hidden: only the user can trigger it.
     tools = [t for t in context.tools.tools if t.name != "place_order"]
     may_use_tools = not _limit_reached(state, context) and not state["fixes"]
+    # Without tools it cannot search, so it asks what the user would like.
+    may_use_tools = may_use_tools and not is_vague(context.user_message)
     try:
         if not context.use_llm:
             raise LLMUnavailable("switched off")

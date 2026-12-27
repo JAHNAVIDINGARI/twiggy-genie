@@ -88,6 +88,28 @@ def test_new_totals_are_recognised(text, total):
     assert guards.total_quantity(text) == total
 
 
+@pytest.mark.parametrize(
+    "text, vague",
+    [
+        ("something nice", True),
+        ("I'm hungry!", True),
+        ("I want something good to eat", True),
+        ("mujhe bhook lagi hai", True),
+        ("kuch accha chahiye", True),
+        ("something spicy", False),
+        ("something nice under 300", False),
+        ("I want food from Tadka Cafe", False),
+        ("mujhe halka veg lunch chahiye", False),
+        ("anything", False),  # It may answer a question.
+        ("order it", False),
+        ("yes", False),
+        ("", False),
+    ],
+)
+def test_vague_messages_are_recognised(text, vague):
+    assert guards.is_vague(text) == vague
+
+
 def test_a_wrong_total_is_found_when_there_is_a_preview():
     line = {"unit_price": 272, "quantity": 3, "line_total": 816}
     preview = {"items": [line], "total": 816, "requires_second_confirmation": False}

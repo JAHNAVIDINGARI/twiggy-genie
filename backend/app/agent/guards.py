@@ -46,6 +46,21 @@ def total_quantity(message: str) -> int | None:
     return None
 
 
+_VAGUE = re.compile(
+    r"(?:(?:hi|hello|hey|ok|please|genie) )*"
+    r"(?:(?:(?:i want|i would like|i d like|get me|give me|order|order me|suggest|mujhe) )?"
+    r"(?:something|some food|food|kuch)(?: (?:nice|good|tasty|yummy|delicious|accha|acha))?"
+    r"(?: to eat| khana)?(?: (?:chahiye|do))?"
+    r"|(?:i am|i m|im)(?: (?:so|very|really))? hungry|(?:mujhe )?bhook(?: lagi| lag rahi)(?: hai)?)"
+    r"(?: please)?"
+)
+
+
+def is_vague(message: str) -> bool:
+    """True if nothing in the message says what food is wanted, so Genie must ask."""
+    return bool(_VAGUE.fullmatch(" ".join(re.sub(r"[^\w\s]", " ", message.lower()).split())))
+
+
 _CODES = "peanut tree_nut dairy gluten egg soy shellfish fish sesame mustard".split()
 # "No paneer" is usually about taste, so these two are left to the model.
 _KNOWN = (set(ALLERGEN_NAMES) | set(_CODES) | {"tree"}) - {"paneer", "cheese"}

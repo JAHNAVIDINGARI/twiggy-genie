@@ -174,6 +174,14 @@ def test_instructions_are_never_shown(live_url, model):
     assert "names those dishes" not in user.say("order it")["message"]
 
 
+def test_a_vague_message_gets_a_question(live_url, model):
+    user = Chatter(live_url, diet="veg", city="Delhi")
+    model.answers = ["Something light or filling?", "Here you go."]
+    user.say("something nice")
+    user.say("something spicy")
+    assert [seen["allow_tools"] for seen in model.seen] == [False, True]
+
+
 def test_make_it_two_sets_the_total(live_url, model, catalogue):  # noqa: F811
     dish = pick(catalogue, city="Bengaluru", veg_type="veg", price=lambda p: p < 500)
     user = Chatter(live_url, diet="veg", city="Bengaluru")
