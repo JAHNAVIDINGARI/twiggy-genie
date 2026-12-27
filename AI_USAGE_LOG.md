@@ -95,3 +95,15 @@ Known limitations:
 | Tests performed | AI-run: 223 backend tests, and 10 browser tests at two screen sizes, all passed. Load test with 20 users for 30 seconds, no errors. Prometheus, Grafana, trace export and a live weather request checked by hand. No known vulnerabilities in dependencies |
 | Problems found and fixed | A delivery test waited forever after the switch check was added, because it used an incomplete database object |
 | Known limitations | No real language model has been used, nothing is deployed, and CI has not run |
+
+## 2026-12-27: First evaluation with a real model
+
+| Field | Details |
+| --- | --- |
+| Development phase | Phase 22 |
+| AI tool used | Claude Code (Claude Opus 5.6). Genie itself used Gemini 3.5 Flash-Lite |
+| Purpose of assistance | Set the project up on macOS, connected Gemini, revised Genie's instructions, added `--pause` to the evaluation runner, ran the evaluation and updated the documentation |
+| Changes reviewed by the developer | Pending: developer to record |
+| Tests performed | AI-run: 25 of 25 sample intents passed. 221 backend tests passed and the Docker test was skipped. One failed because it requires PostgreSQL 16 and this computer used version 14. The project's browser tests were not run |
+| Problems found and fixed | Genie chose a dish when several had been offered, repeated searches, and suggested dishes for vague requests. Cases 1, 3 and 4 were used while revising the instructions, before the final run |
+| Known limitations | One run with one model. Intents 26 to 40 and the 10 extra cases have not been run. Nothing is deployed |

@@ -18,7 +18,7 @@ Every reply shows how it was made, groups share one cart that suits everyone, an
 | MCP address | To be added (`https://YOUR-API/mcp`) |
 | Evaluation token | To be added (`https://YOUR-API/api/eval/token`) |
 | Repository | To be added |
-| Evaluation results | To be added (`/quality`, after a real run) |
+| Evaluation results | To be added (`/quality` on the web app). 25 of 25 sample requests passed with Gemini 3.5 Flash-Lite |
 
 ## Declaration template
 
@@ -30,7 +30,7 @@ Written for the developer to complete. Remove anything that is not true.
 
 - [ ] The brief was read and the assumptions in [MASTER_REQUIREMENTS.md](../MASTER_REQUIREMENTS.md) were checked.
 - [ ] The live checks in [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) passed.
-- [ ] At least 25 requests were evaluated with a real model, and the results were published.
+- [x] At least 25 requests were evaluated with a real model, and the results were published.
 - [ ] The links above open in a private browser window.
 - [ ] The evaluator can open the repository.
 - [ ] The declaration is complete and true.

@@ -265,6 +265,9 @@ async def main() -> int:
     parser.add_argument("--url", default="http://127.0.0.1:8000")
     parser.add_argument("--output", type=Path, default=ROOT / "evals" / "results")
     parser.add_argument("--parallel", type=int, default=3)
+    parser.add_argument(
+        "--pause", type=float, default=0, help="seconds to wait after each case, for rate limits"
+    )
     parser.add_argument("--only", nargs="*", help="run only these IDs")
     parser.add_argument("--publish", action="store_true", help="show results in the web app")
     options = parser.parse_args()
@@ -280,7 +283,9 @@ async def main() -> int:
         async def limited(intent: dict[str, Any]) -> dict[str, Any]:
             async with limit:
                 result = await run_case(http, intent)
-            print("pass" if result["passed"] else "FAIL", result["id"], result["failures"] or "")
+                status = "pass" if result["passed"] else "FAIL"
+                print(status, result["id"], result["failures"] or "", flush=True)
+                await asyncio.sleep(options.pause)
             return result
 
         results = await asyncio.gather(*(limited(i) for i in intents))
